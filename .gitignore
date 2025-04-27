@@ -1,0 +1,11 @@
+VoedselVoorraadbeheer.Api/bin
+VoedselVoorraadbeheer.Api/obj
+VoedselVoorraadbeheer.Api/appsettings.Development.json
+VoedselVoorraadbeheer.Api.Contracts/bin
+VoedselVoorraadbeheer.Api.Contracts/obj
+VoedselVoorraadbeheer.Api.Contracts/obj
+VoedselVoorraadbeheer.Api.Services/bin
+VoedselVoorraadbeheer.Api.Services/obj
+VoedselVoorraadbeheer.Persistence/bin
+VoedselVoorraadbeheer.Persistence/obj
+VoedselVoorraadbeheer.Persistence/Migrations

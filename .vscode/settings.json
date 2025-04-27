@@ -1,0 +1,19 @@
+{
+    "dotnet.defaultSolution": "VoedselVoorraadbeheer.sln",
+    "sqltools.connections": [
+        {
+            "mysqlOptions": {
+                "authProtocol": "xprotocol",
+                "enableSsl": "Disabled"
+            },
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 33060,
+            "driver": "MySQL",
+            "name": "MyDishConnection",
+            "database": "MyDishDb",
+            "username": "root",
+            "connectionTimeout": 30
+        }
+    ]
+}

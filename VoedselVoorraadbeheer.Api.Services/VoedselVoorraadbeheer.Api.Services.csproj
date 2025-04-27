@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../VoedselVoorraadbeheer.Api.Contracts/VoedselVoorraadbeheer.Api.Contracts.csproj" />
+    <ProjectReference Include="../VoedselVoorraadbeheer.Persistence/VoedselVoorraadbeheer.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>
