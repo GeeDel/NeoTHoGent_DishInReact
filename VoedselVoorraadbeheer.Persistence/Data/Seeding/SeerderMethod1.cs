@@ -27,7 +27,7 @@ public static class SeedData
             context.SaveChanges();
 
             // Add food items
-            var spaghetti = new VoedselItem { VoedselItemNaam = "Spaghetti", VoedselItemPath = "pasta/spaghetti", Eenheid = "gram", IsVerwijderd = 0, VoedselgroepId = granen.Id };
+            var spaghetti = new VoedselItem { VoedselItemNaam = "Spaghetti", VoedselItemPath = "pasta/spaghetti", Eenheid = "gram", IsVerwijderd = 0,VoedselgroepId = granen.Id };
             var gehakt = new VoedselItem { VoedselItemNaam = "Gehakt", VoedselItemPath = "vlees/gehakt", Eenheid = "gram", IsVerwijderd = 0, VoedselgroepId = vlees.Id };
             var tomaten = new VoedselItem { VoedselItemNaam = "Tomaten", VoedselItemPath = "groenten/tomaten", Eenheid = "stuks", IsVerwijderd = 0, VoedselgroepId = groenten.Id };
             var ui = new VoedselItem { VoedselItemNaam = "Ui", VoedselItemPath = "groenten/ui", Eenheid = "stuks", IsVerwijderd = 0, VoedselgroepId = groenten.Id };
@@ -61,7 +61,7 @@ public static class SeedData
 
             context.Gerechten.AddRange(spaghettiBolognese, pannenkoeken);
             context.SaveChanges();
-
+/* versie one op veel relatie
             // Add dish ingredients
             var spaghettiIngredients = new List<GerechtIngredient>
             {
@@ -81,6 +81,25 @@ public static class SeedData
                 new GerechtIngredient { GerechtId = pannenkoeken.Id, VoedselItemId = zout.Id, Hoeveelheid = 0.5m, Eenheid = "theelepel" }
             };
 
+*/
+            // Add dish ingredients
+            var spaghettiIngredients = new List<GerechtIngredient>
+            {
+                new GerechtIngredient { Id = spaghettiBolognese.Id, VoedselItemId = spaghetti.Id, Hoeveelheid = 100, Eenheid = "gram" },
+                new GerechtIngredient { Id = spaghettiBolognese.Id, VoedselItemId = gehakt.Id, Hoeveelheid = 150, Eenheid = "gram" },
+                new GerechtIngredient { Id = spaghettiBolognese.Id, VoedselItemId = tomaten.Id, Hoeveelheid = 2, Eenheid = "stuks" },
+                new GerechtIngredient { Id = spaghettiBolognese.Id, VoedselItemId = ui.Id, Hoeveelheid = 1, Eenheid = "stuks" },
+                new GerechtIngredient { Id = spaghettiBolognese.Id, VoedselItemId = kaas.Id, Hoeveelheid = 30, Eenheid = "gram" },
+                new GerechtIngredient { Id = spaghettiBolognese.Id, VoedselItemId = zout.Id, Hoeveelheid = 1, Eenheid = "theelepel" }
+            };
+
+            var pannenkoekIngredients = new List<GerechtIngredient>
+            {
+                new GerechtIngredient { Id = pannenkoeken.Id, VoedselItemId = bloem.Id, Hoeveelheid = 250, Eenheid = "gram" },
+                new GerechtIngredient { Id = pannenkoeken.Id, VoedselItemId = eieren.Id, Hoeveelheid = 2, Eenheid = "stuks" },
+                new GerechtIngredient { Id = pannenkoeken.Id, VoedselItemId = melk.Id, Hoeveelheid = 500, Eenheid = "ml" },
+                new GerechtIngredient { Id = pannenkoeken.Id, VoedselItemId = zout.Id, Hoeveelheid = 0.5m, Eenheid = "theelepel" }
+            };
             context.GerechtIngredienten.AddRange(spaghettiIngredients);
             context.GerechtIngredienten.AddRange(pannenkoekIngredients);
             context.SaveChanges();

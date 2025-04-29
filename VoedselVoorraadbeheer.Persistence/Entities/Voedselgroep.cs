@@ -7,9 +7,9 @@ public class Voedselgroep
 {
     public int Id { get; set; }
 
-    public string VoedselgroepNaam { get; set; } = null!;
+    public string VoedselgroepNaam { get; set; }
 
     public byte IsVerwijderd { get; set; }
 
-    public virtual ICollection<VoedselItem> VoedselItems { get; set; } = new List<VoedselItem>();
+    public ICollection<VoedselItem> VoedselItems { get; set; }
 }
