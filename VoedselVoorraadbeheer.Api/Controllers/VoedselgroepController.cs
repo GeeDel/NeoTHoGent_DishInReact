@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using VoedselVoorraadbeheer.Api.Models;
 using VoedselVoorraadbeheer.Persistence.Entities;
 using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
@@ -36,15 +37,23 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         }
 
         [HttpPost]
-        public ActionResult<Voedselgroep> AddVoedselgroep([FromBody] Voedselgroep voedselgroep)
+        public ActionResult<VoedselgroepResponseModel> AddVoedselgroep([FromBody] VoedselgroepRequestModel voedselgroepRequest)
         {
-            var result = _voedselgroepRepository.AddVoedselgroep(voedselgroep);
-            if (!result)
+            Voedselgroep nieuweVoedselgroep = new Voedselgroep{
+             VoedselgroepNaam = voedselgroepRequest.VoedselgroepNaam,
+             IsVerwijderd = voedselgroepRequest.IsVerwijderd
+            };
+            var result = _voedselgroepRepository.AddVoedselgroep(nieuweVoedselgroep);
+            if (!result.Success)
             {
                 return BadRequest("Voedselgroep bestaat al.");
             }
-
-            return CreatedAtAction(nameof(GetVoedselgroepById), new { id = voedselgroep.Id }, voedselgroep);
+            var createdVoedselgroep = new VoedselgroepResponseModel{
+                Id =  result.Data.Id,
+                VoesdelgroepNaam = result.Data.VoedselgroepNaam,
+                IsVerwijderd = result.Data.IsVerwijderd
+            };
+            return CreatedAtAction(nameof(GetVoedselgroepById), new { id = createdVoedselgroep.Id }, createdVoedselgroep);
         }
 
 

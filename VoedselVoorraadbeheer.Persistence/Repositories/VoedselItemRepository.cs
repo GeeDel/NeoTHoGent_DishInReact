@@ -2,6 +2,7 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using VoedselVoorraadbeheer.Persistence.Data;
 using VoedselVoorraadbeheer.Persistence.Entities;
+using VoedselVoorraadbeheer.Persistence.Repositories.DTOs;
 using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
 namespace VoedselVoorraadbeheer.Persistence.Repositories;
@@ -15,29 +16,102 @@ public class VoedselItemRepository : IVoedselItemRepository
             _context = context;
         }
 
-        public IEnumerable<VoedselItem> GetAll()
+        public IEnumerable<VoedselItemDto> GetAll()
         {
             //oorspronkelijk return _context.VoedselItems.ToList();
-            return _context.VoedselItems
+            var vis = _context.VoedselItems
             .Include(v => v.Voedselgroep)
             .Include(v => v.GerechtIngredienten)
             .Include(v => v.VoedselVoorraad)
+            .Select(v => new VoedselItemDto
+            {
+                Id = v.Id,
+                VoedselItemNaam = v.VoedselItemNaam,
+                VoedselItemPath = v.VoedselItemPath,
+                Eenheid = v.Eenheid,
+                FotoBestandsnaam = v.FotoBestandsnaam,
+                Voedselgroep = new VoedselgroepDto
+                {
+                    VoedselgroepId = v.Id,
+                    VoedselgroepNaam = v.VoedselItemNaam
+                },
+                VoedselVoorraad = v.VoedselVoorraad.Select(  v =>  new VoedselVoorraadDto{
+                    VoedselId = v.Id,
+                    VoedselNaam = v.VoedselItem.VoedselItemNaam,
+                    VoedselItemPath = v.VoedselItem.VoedselItemPath,
+                    VoedselEenheid = v.VoedselItem.Eenheid,
+                    DatumInVoorraad = v.DatumInVoorraad,
+                    Houdbaarheidsdatum = v.Houdbaarheidsdatum,
+                    VoedselItemId = v.VoedselItem.Id,
+                    VoedselgroepNaam = v.VoedselItem.Voedselgroep.VoedselgroepNaam,
+                    isVerwijderd = v.IsVerwijderd
+
+                }
+                ).ToList(),
+                GerechtIngrediënten = v.GerechtIngredienten.Select( v => new VoedselItemIngredientDto{
+
+                    Id = v.Id,
+                    Hoeveelheid = v.Hoeveelheid,
+                    Eenheid = v.Eenheid,
+                    IsVerwijderd = v.IsVerwijderd
+
+
+                }).ToList()
+                })
             .ToList();
+
+
+            return vis;
         }
 
-                public VoedselItem GetById(int id)
+        public VoedselItemDto GetById(int id)
         {
            // oorspronkelijk return _context.VoedselItems.FirstOrDefault(v =>v.Id  == id);
-           return _context.VoedselItems
+
+            var vi = _context.VoedselItems
             .Include(v => v.Voedselgroep)
             .Include(v => v.GerechtIngredienten)
             .Include(v => v.VoedselVoorraad)
-            .FirstOrDefault(v => v.Id == id);
-        }
+            .Select(v => new VoedselItemDto
+            {
+                Id = v.Id,
+                VoedselItemNaam = v.VoedselItemNaam,
+                VoedselItemPath = v.VoedselItemPath,
+                Eenheid = v.Eenheid,
+                FotoBestandsnaam = v.FotoBestandsnaam,
+                Voedselgroep = new VoedselgroepDto
+                {
+                    VoedselgroepId = v.Id,
+                    VoedselgroepNaam = v.VoedselItemNaam
+                },
+                VoedselVoorraad = v.VoedselVoorraad.Select(  v =>  new VoedselVoorraadDto{
+                    VoedselId = v.Id,
+                    VoedselNaam = v.VoedselItem.VoedselItemNaam,
+                    VoedselItemPath = v.VoedselItem.VoedselItemPath,
+                    VoedselEenheid = v.VoedselItem.Eenheid,
+                    DatumInVoorraad = v.DatumInVoorraad,
+                    Houdbaarheidsdatum = v.Houdbaarheidsdatum,
+                    VoedselItemId = v.VoedselItem.Id,
+                    VoedselgroepNaam = v.VoedselItem.Voedselgroep.VoedselgroepNaam,
+                    isVerwijderd = v.IsVerwijderd
 
-        public IEnumerable<VoedselItem> GetVoedselitemByVoedselGroep(int id)
-        {
-            return _context.VoedselItems.Where(v => v.IsVerwijderd == 0 && v.VoedselgroepId == id).ToList();
+                }
+                ).ToList(),
+                GerechtIngrediënten = v.GerechtIngredienten.Select( v => new VoedselItemIngredientDto{
+
+                    Id = v.Id,
+                    Hoeveelheid = v.Hoeveelheid,
+                    Eenheid = v.Eenheid,
+                    IsVerwijderd = v.IsVerwijderd
+
+
+                }).ToList()
+                })
+                .ToList()
+            .FirstOrDefault(v => v.Id == id);
+
+        
+        return vi;
 
         }
 
@@ -72,23 +146,36 @@ public class VoedselItemRepository : IVoedselItemRepository
         }
 
 
-        public bool AddVoedselItem(VoedselItem voedselItem)
+        public ResultDataModel<VoedselItem> AddVoedselItem(VoedselItem voedselItem)
         {
+            var resultModel = new ResultDataModel<VoedselItem>();
+
 
             if (_context.VoedselItems.Any(v => v.VoedselItemNaam == voedselItem.VoedselItemNaam))
             {
-                return false;
+                resultModel.Errors.Add($"We vondel al een voedselgroep met naam  {voedselItem.VoedselItemNaam}");
+                return resultModel;
             }
 
 
             _context.VoedselItems.Add(voedselItem);
+            try{
             _context.SaveChanges();
-            return true;
+            }
+                catch (Exception ex)
+            {
+                resultModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+                return resultModel;
+
+            }
+            resultModel = new ResultDataModel<VoedselItem> { Data = voedselItem };
+            return resultModel;
         }
         public Voedselgroep? GetVoedselgroepById(int id)
         {
             return _context.Voedselgroepen.Find(id);
         }
+
 
         public bool UpdateVoedselItem(int id, VoedselItem voedselitem)
         {
@@ -102,5 +189,8 @@ public class VoedselItemRepository : IVoedselItemRepository
             return true;
         }
 
-
+    public IEnumerable<VoedselItemDto> GetVoedselitemByVoedselGroep(int id)
+    {
+        throw new NotImplementedException();
+    }
 }

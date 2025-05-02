@@ -14,4 +14,6 @@ public class VoedselVoorraadDto
         public string VoedselItemPath { get; set; }
         public string VoedselgroepNaam { get; set; } = null!;
         public string VoedselEenheid { get; set; } = null!;
+
+        public byte isVerwijderd {get; set; }
 }

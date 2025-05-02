@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using VoedselVoorraadbeheer.Api.Models;
 using VoedselVoorraadbeheer.Persistence.Entities;
 using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
@@ -35,6 +36,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
             return Ok(voedselItem);
         }
+        
         [HttpGet("{id}/voedselgroep")]
         public IActionResult GetVoedselitemByVoedselGroep(int id)
         {
@@ -61,33 +63,46 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         }
 
         [HttpPost]
-        public IActionResult AddVoedselItem([FromBody] VoedselItem voedselItem)
+        public ActionResult<VoedselItemResponseModel> AddVoedselItem([FromBody] VoedselItemRequestModel voedselItem)
         {
             
             if (voedselItem == null)
             {
-                return BadRequest(new { Message = "Invalid VoedselItem data." });
+                return BadRequest(new { Message = "Ongeldige invoer." });
             }
+
 
             
             var existingVoedselgroep = _voedselItemRepository.GetVoedselgroepById(voedselItem.VoedselgroepId);
             if (existingVoedselgroep == null)
             {
-                return BadRequest(new { Message = "Invalid VoedselgroepId." });
+                return BadRequest(new { Message = "Ongeldige voedselgroep (Id: {voedselItem.VoedselgroepId})." });
             }
 
-            
-            voedselItem.Voedselgroep = existingVoedselgroep;
-
-            
-            var result = _voedselItemRepository.AddVoedselItem(voedselItem);
-            if (!result)
+            VoedselItem nieuwItem = new VoedselItem{
+                VoedselItemNaam= "Tong", //voedselItem.VoedselItemNaam,
+                VoedselItemPath = voedselItem.VoedselItemPath,
+                Eenheid = voedselItem.Eenheid,
+                FotoBestandsnaam = voedselItem.FotoBestandsnaam,
+                IsVerwijderd = voedselItem.IsVerwijderd,
+                VoedselgroepId = voedselItem.VoedselgroepId
+            };
+            var result = _voedselItemRepository.AddVoedselItem(nieuwItem);
+            if (!result.Success)
             {
-                return BadRequest(new { Message = "VoedselItem with the same name already exists." });
+                return BadRequest(new { Message = "VoedselItem bestaat al." });
             }
-
+            var createdItem = new VoedselItemResponseModel{
+                Id =result.Data.Id,
+                VoedselItemNaam= result.Data.VoedselItemNaam,
+                VoedselItemPath = result.Data.VoedselItemPath,
+                Eenheid = result.Data.Eenheid,
+                FotoBestandsnaam = result.Data.FotoBestandsnaam,
+                IsVerwijderd = result.Data.IsVerwijderd,
+                VoedselgroepId = result.Data.VoedselgroepId
+            };
             
-            return CreatedAtAction(nameof(GetById), new { id = voedselItem.Id }, voedselItem);
+            return CreatedAtAction(nameof(GetById), new { id = createdItem.Id }, createdItem);
         }
 
         [HttpPut("{id}")]

@@ -38,7 +38,12 @@ public class GerechtRepository : IGerechtRepository
                         VoedselItemNaam = gi.VoedselItem.VoedselItemNaam,
                         VoedselItemPath = gi.VoedselItem.VoedselItemPath,
                         Eenheid = gi.VoedselItem.Eenheid,
-                        FotoBestandsnaam = gi.VoedselItem.FotoBestandsnaam
+                        FotoBestandsnaam = gi.VoedselItem.FotoBestandsnaam,
+                        Voedselgroep = gi.VoedselItem.Voedselgroep == null? null 
+                            : new VoedselgroepDto{
+                                 VoedselgroepId = gi.VoedselItem.Voedselgroep.Id,
+                                 VoedselgroepNaam = gi.VoedselItem.Voedselgroep.VoedselgroepNaam
+                             }
                     }
                 }).ToList()
             }) 
@@ -68,7 +73,12 @@ public class GerechtRepository : IGerechtRepository
                         VoedselItemNaam = gi.VoedselItem.VoedselItemNaam,
                         VoedselItemPath = gi.VoedselItem.VoedselItemPath,
                         Eenheid = gi.VoedselItem.Eenheid,
-                        FotoBestandsnaam = gi.VoedselItem.FotoBestandsnaam
+                        FotoBestandsnaam = gi.VoedselItem.FotoBestandsnaam,
+                        Voedselgroep = gi.VoedselItem.Voedselgroep == null? null 
+                            : new VoedselgroepDto{
+                                 VoedselgroepId = gi.VoedselItem.Voedselgroep.Id,
+                                 VoedselgroepNaam = gi.VoedselItem.Voedselgroep.VoedselgroepNaam
+                             }
                     }
                 }).ToList()
             })

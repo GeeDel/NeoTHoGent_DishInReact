@@ -2,6 +2,7 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using VoedselVoorraadbeheer.Persistence.Data;
 using VoedselVoorraadbeheer.Persistence.Entities;
+using VoedselVoorraadbeheer.Persistence.Repositories.DTOs;
 using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
 namespace VoedselVoorraadbeheer.Persistence.Repositories;
@@ -15,28 +16,53 @@ private readonly VoedselVoorraadbeheerContext _context;
         _context = context;
     }
 
-    public IEnumerable<Voedselgroep> GetAllVoedselgroepen()
+    public IEnumerable<VoedselgroepDto> GetAllVoedselgroepen()
     {
         return _context.Voedselgroepen
                  .Include(vg => vg.VoedselItems)
+                 .Select(vg => new VoedselgroepDto{
+                    VoedselgroepId = vg.Id,
+                    VoedselgroepNaam = vg.VoedselgroepNaam,
+                    IsVerwijderd = vg.IsVerwijderd
+                 })
                  .ToList();
     }
 
-    public Voedselgroep GetVoedselgroepById(int id)
+    public VoedselgroepDto GetVoedselgroepById(int id)
     {
         return _context.Voedselgroepen
                  .Include(vg => vg.VoedselItems)
-                 .FirstOrDefault(vg => vg.Id == id);
+                                  .Select(vg => new VoedselgroepDto{
+                    VoedselgroepId = vg.Id,
+                    VoedselgroepNaam = vg.VoedselgroepNaam,
+                    IsVerwijderd = vg.IsVerwijderd
+                 })
+                 .FirstOrDefault(vg => vg.VoedselgroepId == id);
     }
 
-    public bool AddVoedselgroep(Voedselgroep voedselgroep)
+    public ResultDataModel<Voedselgroep> AddVoedselgroep(Voedselgroep voedselgroep)
     {
-        if (_context.Voedselgroepen.Any(vg => vg.VoedselgroepNaam == voedselgroep.VoedselgroepNaam))
-            return false;
+        var resultModel = new ResultDataModel<Voedselgroep>();
+        if (_context.Voedselgroepen.Any(vg => vg.VoedselgroepNaam == voedselgroep.VoedselgroepNaam)){
+            resultModel.Errors.Add($"We vondel al een voedselgroep met naam  {voedselgroep.VoedselgroepNaam}");
+            return resultModel;
+        }
+            
+
 
         _context.Voedselgroepen.Add(voedselgroep);
+        try{
         _context.SaveChanges();
-        return true;
+        }
+            catch (Exception ex)
+        {
+            resultModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+            return resultModel;
+
+        }
+        resultModel = new ResultDataModel<Voedselgroep> { Data = voedselgroep };
+        return resultModel;
+
     }
 
     public bool UpdateVoedselgroep(int id, Voedselgroep voedselgroep)
