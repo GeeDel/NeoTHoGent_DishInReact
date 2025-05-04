@@ -11,7 +11,7 @@ public class VoedselVoorraad
     public DateTime DatumInVoorraad { get; set; }
     public DateTime Houdbaarheidsdatum { get; set; }
     public byte IsVerwijderd { get; set; }
-    public string FotoLink {get; set; }
+    public string? FotoLink {get; set; }
 
     // Relationship
     public int VoedselItemId { get; set; }

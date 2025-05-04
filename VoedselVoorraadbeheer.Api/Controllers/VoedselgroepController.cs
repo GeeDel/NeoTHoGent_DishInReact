@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VoedselVoorraadbeheer.Api.Models;
 using VoedselVoorraadbeheer.Persistence.Entities;
+using VoedselVoorraadbeheer.Persistence.Repositories.DTOs;
 using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
 namespace VoedselVoorraadbeheer.Api.Controllers
@@ -18,32 +19,33 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         }
 
         [HttpGet]
-        public ActionResult<IEnumerable<Voedselgroep>> GetAllVoedselgroepen()
+        public async Task<ActionResult<IEnumerable<Voedselgroep>>> GetAllVoedselgroepen()
         {
-            var voedselgroepen = _voedselgroepRepository.GetAllVoedselgroepen();
+            var voedselgroepen = await _voedselgroepRepository.GetAllVoedselgroepen();
             return Ok(voedselgroepen); 
         }
 
         [HttpGet("{id}")]
-        public ActionResult<Voedselgroep> GetVoedselgroepById(int id)
+        public async Task<ActionResult<Voedselgroep>> GetVoedselgroepById(int id)
         {
-            var voedselgroep = _voedselgroepRepository.GetVoedselgroepById(id);
+            var voedselgroep = await _voedselgroepRepository.GetVoedselgroepById(id);
             if (voedselgroep == null)
-            {
+           {
                 return NotFound($"Voedselgroep met ID {id} niet gevonden.");
             }
+            
 
             return Ok(voedselgroep); 
         }
 
         [HttpPost]
-        public ActionResult<VoedselgroepResponseModel> AddVoedselgroep([FromBody] VoedselgroepRequestModel voedselgroepRequest)
+        public async Task<ActionResult<VoedselgroepResponseModel>> AddVoedselgroep([FromBody] VoedselgroepRequestModel voedselgroepRequest)
         {
-            Voedselgroep nieuweVoedselgroep = new Voedselgroep{
+            VoedselgroepDto nieuweVoedselgroep = new VoedselgroepDto{
              VoedselgroepNaam = voedselgroepRequest.VoedselgroepNaam,
              IsVerwijderd = voedselgroepRequest.IsVerwijderd
             };
-            var result = _voedselgroepRepository.AddVoedselgroep(nieuweVoedselgroep);
+            var result = await _voedselgroepRepository.AddVoedselgroepAsync(nieuweVoedselgroep);
             if (!result.Success)
             {
                 return BadRequest("Voedselgroep bestaat al.");
@@ -60,32 +62,35 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
 
         [HttpPut("{id}")]
-        public ActionResult UpdateVoedselgroep(int id, [FromBody] Voedselgroep voedselgroep)
+        public async Task<ActionResult<VoedselgroepResponseModel>> UpdateVoedselgroep(int id, [FromBody] VoedselgroepDto voedselgroep)
         {
-            var result = _voedselgroepRepository.UpdateVoedselgroep(id, voedselgroep);
-            if (!result)
+            var resultSearch = await _voedselgroepRepository.GetVoedselgroepById(id);
+            if (resultSearch == null)
             {
                 return NotFound($"Voedselgroep met ID {id} niet gevonden.");
             }
 
-            return NoContent();
+            var resultUpdate = await _voedselgroepRepository.UpdateVoedselgroepAsync(id, voedselgroep);
+            if (resultUpdate.Success)
+            {
+                return Ok($"Groep {resultUpdate.Data.Id} - {resultUpdate.Data.VoedselgroepNaam} is aangepast");
+            }
+            return BadRequest(resultUpdate.Errors);
         }
 
 
         [HttpDelete("{id}")]
-        public ActionResult DeleteVoedselgroep(int id)
+        public async Task<ActionResult> DeleteVoedselgroep(int id)
         {
-            if (!_voedselgroepRepository.DeleteVoedselgroep(id, out string errorMessage))
+            var groepBestaatResult = await _voedselgroepRepository.GetVoedselgroepById(id);
+            if (groepBestaatResult  == null)
             {
-                if (!string.IsNullOrEmpty(errorMessage))
-                {
-                    return BadRequest(errorMessage);
-                }
-
                 return NotFound($"Voedselgroep met ID {id} niet gevonden.");
             }
 
-            return NoContent();
-        }
+            var groepTeWissen = await _voedselgroepRepository.DeleteVoedselgroep(id);
+
+            return Ok($"groep verwijderd: {id} - {groepTeWissen.Data.VoedselgroepNaam}"); 
+       }
     }
 }

@@ -15,9 +15,6 @@ public class VoedselVoorraadbeheerContext : DbContext
         public  DbSet<VoedselItem> VoedselItems { get; set; }
         public  DbSet<Voedselgroep> Voedselgroepen { get; set; }
 
-
-    
-
         public VoedselVoorraadbeheerContext(DbContextOptions<VoedselVoorraadbeheerContext> options) : base(options)
         {
         }

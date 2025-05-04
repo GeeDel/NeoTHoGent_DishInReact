@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using VoedselVoorraadbeheer.Api.Models;
 using VoedselVoorraadbeheer.Persistence.Entities;
 using VoedselVoorraadbeheer.Persistence.Repositories.DTOs;
 using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
@@ -11,31 +12,32 @@ namespace VoedselVoorraadbeheer.Api.Controllers
     public class GerechtenController : ControllerBase
     {
         private readonly IGerechtRepository _gerechtenRepository;
+        private readonly IGerechtIngredientRepository _ingredientRepository;
 
-        public GerechtenController(IGerechtRepository gerechtenRepository)
+        public GerechtenController(IGerechtRepository gerechtenRepository, IGerechtIngredientRepository ingredientRepository)
         {
             _gerechtenRepository = gerechtenRepository;
+            _ingredientRepository = ingredientRepository;
         }
 
         // GET: api/gerechten
         [HttpGet]
-        public ActionResult<IEnumerable<Gerecht>> GetAllGerechten()
+        public async Task<ActionResult<IEnumerable<Gerecht>>> GetAllGerechten()
         {
-            var gerechten = _gerechtenRepository.GetAllGerechten();
+            var gerechten = await _gerechtenRepository.GetAllGerechtenAsync();
 
-            if (gerechten == null || !gerechten.Any())
+            if (gerechten == null)
             {
                 return NotFound("Geen gerechten gevonden.");
             }
-
             return Ok(gerechten);
         }
 
         // GET: api/gerechten/{id}
         [HttpGet("{id:int}")]
-        public ActionResult<Gerecht> GetGerechtById(int id)
+        public async Task<ActionResult<Gerecht>> GetGerechtById(int id)
         {
-            var gerecht = _gerechtenRepository.GetGerechtById(id);
+            var gerecht = await _gerechtenRepository.GetGerechtByIdAsync(id);
 
             if (gerecht == null)
             {
@@ -47,60 +49,79 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
         // POST: api/gerechten
         [HttpPost]
-        public ActionResult<Gerecht> AddGerecht([FromBody] Gerecht gerecht)
+        public async Task<ActionResult<Gerecht>> AddGerecht([FromBody] GerechtMultipartRequestModel gerecht)
         {
-            if (!ModelState.IsValid)
+            if (gerecht == null)
             {
-                return BadRequest(ModelState);
+                return BadRequest("Geen input");
             }
 
-            gerecht.GerechtPath = gerecht.GerechtPath?.Replace(" ", "").ToLower();
-            gerecht.GerechtNaam = gerecht.GerechtNaam.Trim();//.ToLower();
+   /*         var ingredienten =  _ingredientRepository.GetAllIngrediënten()
+                  .Where(g => gerecht.IngredientenIds.Contains(g.Id)).ToList();
+                  var x = ingredienten.FirstOrDefault();
+
+    */
+            Gerecht nieuw = new Gerecht{
+                GerechtNaam = gerecht.GerechtNaam,
+                GerechtPath = gerecht.GerechtPath,
+                IsVerwijderd = gerecht.IsVerwijderd,
+                FotoBestandsnaam = gerecht.FotoBestandsnaam
+            };
+            nieuw.GerechtPath = gerecht.GerechtPath?.Replace(" ", "").ToLower();
+            nieuw.GerechtNaam = gerecht.GerechtNaam.Trim();//.ToLower();
 
 
-            var result = _gerechtenRepository.AddGerecht(gerecht);
+            var result = await _gerechtenRepository.AddGerechtAsync(nieuw);
 
-            if (!result)
+            if (!result.Success)
             {
                 return BadRequest("Gerecht bestaat al.");
             }
 
-            return CreatedAtAction(nameof(GetGerechtById), new { id = gerecht.Id }, gerecht);
+            return CreatedAtAction(nameof(GetGerechtById), new { id = nieuw.Id }, gerecht);
         }
 
         // PUT: api/gerechten/{id}
         [HttpPut("{id:int}")]
-        public ActionResult UpdateGerecht(int id, [FromBody] Gerecht gerecht)
+        public async Task<ActionResult<Gerecht>> UpdateGerecht(int id, [FromBody] GerechtUpdateMultipartRequestModel gerecht)
         {
-            if (!ModelState.IsValid)
+            var gezochtGerecht = await _gerechtenRepository.GetGerechtByIdAsync(id);
+            if (gezochtGerecht == null)
             {
-                return BadRequest(ModelState);
+                return BadRequest("Geen gerecht met Id {id}");
             }
+             Gerecht wijzig = new Gerecht{
+                Id = id,
+                GerechtNaam = gerecht.GerechtNaam,
+                GerechtPath = gerecht.GerechtPath,
+                IsVerwijderd = gerecht.IsVerwijderd
+            };
+            wijzig.GerechtPath = gerecht.GerechtPath?.Replace(" ", "").ToLower();
+            wijzig.GerechtNaam = gerecht.GerechtNaam.Trim();//.ToLower();
 
-            var result = _gerechtenRepository.UpdateGerecht(id, gerecht);
-            if (!result)
+            var resultUpdate = await _gerechtenRepository.UpdateGerechtAsync(id, wijzig);
+          if (resultUpdate.Success)
             {
-                return NotFound($"Gerecht met ID {id} niet gevonden.");
+                return Ok($"Groep {resultUpdate.Data.Id} - {resultUpdate.Data.GerechtNaam} is aangepast");
             }
-
-            return NoContent();
+            return BadRequest(resultUpdate.Errors);
         }
 
         // DELETE: api/gerechten/{id}
         [HttpDelete("{id:int}")]
-        public ActionResult DeleteGerecht(int id)
+        public async Task<ActionResult<Gerecht>> DeleteGerecht(int id)
         {
-            var result = _gerechtenRepository.DeleteGerecht(id);
-            if (!result)
+            var gerechtResult = await _gerechtenRepository.DeleteGerecht(id);
+            if (!gerechtResult.Success)
             {
                 return NotFound($"Gerecht met ID {id} niet gevonden.");
             }
-
-            return NoContent();
+            var wis = await _gerechtenRepository.DeleteGerecht(id);
+            return Ok($"Gerecht verwijderd: {id} - {gerechtResult.Data.GerechtNaam}"); 
         }
 
         // GET: api/gerechten/{gerechtId}/ingredients
-        [HttpGet("{gerechtId:int}/Kok")]
+        [HttpGet("{gerechtId:int}/ingredients")]
         public ActionResult<IEnumerable<GerechtGerechtIngredientDTO>> GetIngrediëntenPerGerecht(int gerechtId)
         {
             var gerechtIngrediënten = _gerechtenRepository.GetIngrediëntenPerGerecht(gerechtId);

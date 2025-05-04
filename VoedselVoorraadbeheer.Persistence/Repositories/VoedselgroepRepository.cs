@@ -16,43 +16,46 @@ private readonly VoedselVoorraadbeheerContext _context;
         _context = context;
     }
 
-    public IEnumerable<VoedselgroepDto> GetAllVoedselgroepen()
+    public async Task<IEnumerable<Voedselgroep>> GetAllVoedselgroepen()
     {
-        return _context.Voedselgroepen
-                 .Include(vg => vg.VoedselItems)
-                 .Select(vg => new VoedselgroepDto{
-                    VoedselgroepId = vg.Id,
+        var alleGroepen =  await  _context.Voedselgroepen
+                 .Select(vg => new Voedselgroep{
+                    Id = vg.Id,
                     VoedselgroepNaam = vg.VoedselgroepNaam,
                     IsVerwijderd = vg.IsVerwijderd
                  })
-                 .ToList();
+                 .ToListAsync();
+        return alleGroepen;
     }
 
-    public VoedselgroepDto GetVoedselgroepById(int id)
+    public async Task<Voedselgroep> GetVoedselgroepById(int id)
     {
-        return _context.Voedselgroepen
-                 .Include(vg => vg.VoedselItems)
-                                  .Select(vg => new VoedselgroepDto{
-                    VoedselgroepId = vg.Id,
+        var groep = await  _context.Voedselgroepen
+                 .Select(vg => new Voedselgroep{
+                    Id = vg.Id,
                     VoedselgroepNaam = vg.VoedselgroepNaam,
                     IsVerwijderd = vg.IsVerwijderd
                  })
-                 .FirstOrDefault(vg => vg.VoedselgroepId == id);
+                .FirstOrDefaultAsync(vg => vg.Id == id);
+        return groep;
     }
 
-    public ResultDataModel<Voedselgroep> AddVoedselgroep(Voedselgroep voedselgroep)
+    public async Task<ResultDataModel<Voedselgroep>> AddVoedselgroepAsync(VoedselgroepDto voedselgroep)
     {
         var resultModel = new ResultDataModel<Voedselgroep>();
         if (_context.Voedselgroepen.Any(vg => vg.VoedselgroepNaam == voedselgroep.VoedselgroepNaam)){
             resultModel.Errors.Add($"We vondel al een voedselgroep met naam  {voedselgroep.VoedselgroepNaam}");
             return resultModel;
         }
-            
+        var nieuweGroep = new Voedselgroep{
+            VoedselgroepNaam = voedselgroep.VoedselgroepNaam,
+            IsVerwijderd = voedselgroep.IsVerwijderd
+        };   
 
 
-        _context.Voedselgroepen.Add(voedselgroep);
+        _context.Voedselgroepen.Add(nieuweGroep);
         try{
-        _context.SaveChanges();
+           await _context.SaveChangesAsync();
         }
             catch (Exception ex)
         {
@@ -60,43 +63,68 @@ private readonly VoedselVoorraadbeheerContext _context;
             return resultModel;
 
         }
-        resultModel = new ResultDataModel<Voedselgroep> { Data = voedselgroep };
+        resultModel = new ResultDataModel<Voedselgroep> { Data = nieuweGroep };
         return resultModel;
 
     }
 
-    public bool UpdateVoedselgroep(int id, Voedselgroep voedselgroep)
+    public async Task<ResultDataModel<Voedselgroep>> UpdateVoedselgroepAsync (int id, VoedselgroepDto voedselgroep)
     {
-        var existing = _context.Voedselgroepen.FirstOrDefault(vg => vg.Id == id);
+        var resultModel = new ResultDataModel<Voedselgroep>();
+
+        Voedselgroep existing = await _context.Voedselgroepen.FirstOrDefaultAsync(vg => vg.Id == id);
         if (existing == null)
-            return false;
+        {
+            resultModel.Errors.Add($"We vonden geen voedselgroep met naam  {voedselgroep.Id}");
+            return resultModel;
+        }
 
         existing.VoedselgroepNaam = voedselgroep.VoedselgroepNaam; 
-        _context.SaveChanges();
-        return true;
+        existing.IsVerwijderd = voedselgroep.IsVerwijderd;
+        try{
+            await _context.SaveChangesAsync();
+        }
+            catch (Exception ex)
+        {
+            resultModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+            return resultModel;
+
+        }
+        resultModel = new ResultDataModel<Voedselgroep> { Data = existing };
+        return resultModel;
     }
 
-    public bool DeleteVoedselgroep(int id, out string errorMessage)
+    public async Task<ResultDataModel<Voedselgroep>>  DeleteVoedselgroep(int id)
     {
-        errorMessage = string.Empty;
-
-        var voedselgroep = _context.Voedselgroepen.FirstOrDefault(vg => vg.Id == id);
+        var resultModel = new ResultDataModel<Voedselgroep>();
+        var voedselgroep = await _context.Voedselgroepen.FirstOrDefaultAsync(vg => vg.Id == id);
         if (voedselgroep == null)
         {
-            errorMessage = "De voedselgroep is niet gevonden.";
-            return false;
+            resultModel.Errors.Add($"De voedselgroep met Id {id} werd niet gevonden.");
+            return resultModel;
         }
 
-        var gekoppeldeItems = _context.VoedselItems.Any(vi => vi.VoedselgroepId == id);
+        var gekoppeldeItems = await _context.VoedselItems.AnyAsync(vi => vi.VoedselgroepId == id);
         if (gekoppeldeItems)
         {
-            errorMessage = "De voedselgroep kan niet worden verwijderd omdat er gekoppelde voedselitems bestaan.";
-            return false;
+            resultModel.Errors.Add($"Kan niet verwijderen: er zijn gekoppelde items in VoedselItems.");
+            return resultModel;
         }
 
-        _context.Voedselgroepen.Remove(voedselgroep);
-        _context.SaveChanges();
+         _context.Voedselgroepen.Remove(voedselgroep);
 
-        return true;
+        try
+        {
+            await _context.SaveChangesAsync();
+
+        }
+        catch (Exception ex)
+        {
+            resultModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+            return resultModel;
+
+        }
+    resultModel.Data = voedselgroep;
+    return resultModel;
     }
 }

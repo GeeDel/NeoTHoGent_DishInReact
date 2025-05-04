@@ -2,7 +2,7 @@ using System;
 
 namespace VoedselVoorraadbeheer.Api.Models;
 
-public class VoedselItemResponseModel : VoedselItemRequestModel
+public class VoedselItemResponseModel : VoedselItemMultipartRequestModel
 {
     public int Id { get; set; }
 }

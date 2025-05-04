@@ -6,16 +6,19 @@ namespace VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
 public interface IVoedselVoorraadRepository
 {
-        bool AddVoedsel(VoedselVoorraad voedsel);
-        bool UpdateVoedsel(int id, VoedselVoorraad voedsel);
-        bool DeleteVoedsel(int id);
-        Task<IEnumerable<VoedselVoorraadDto>> GetAllVoedselsAsync();
-        Task<IEnumerable<VoedselVoorraadDto>> GetTop5VoedselsBijnaVervalAsync();
-        Task<VoedselVoorraadDto> GetVoedselByIdAsync(int id);
+        Task<IEnumerable<VoedselVoorraadDto>> GetAllVoorraadAsync();
+
+        Task<ResultDataModel<VoedselVoorraadDto>> GetVoorraadByIdAsync(int id);
         Task<IEnumerable<VoedselVoorraadDto>> GetVoedselByVoedselItemIdAsync(int id);
+        Task<ResultDataModel<VoedselVoorraad>> AddVoorraadAsync(VoedselVoorraad voedsel);
+        Task<ResultDataModel<VoedselVoorraad>>  UpdateVoorraadAsync(int id, VoedselVoorraad voedsel);
+        Task<ResultDataModel<VoedselVoorraad>>  DeleteVoorraad(int id);
         Task<IEnumerable<VoedselVoorraadDto>> GetAllVervallijstAsync();
-
-
+        Task<decimal> GetVoedselInVoorraadAsync(int voedselItemId);
+        Task<IEnumerable<VoedselVoorraadDto>> GetTop5VoorraadBijnaVervalAsync();
         Task<IEnumerable<MaakGerechtDto>> GetGerechtenMetTop5VoedselsAsync(IEnumerable<VoedselVoorraadDto> top5Voedsels);
         Task<IEnumerable<MaakGerechtDto>> GetGerechtenMetVoedselItemAsync(int voedselItemId);
+
+
+
 }

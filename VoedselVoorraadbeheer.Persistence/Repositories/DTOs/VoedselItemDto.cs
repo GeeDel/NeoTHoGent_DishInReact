@@ -11,7 +11,7 @@ public class VoedselItemDto
     public string FotoBestandsnaam { get; set; }
 
     public VoedselgroepDto Voedselgroep { get; set; }
-    public List<VoedselVoorraadDto> VoedselVoorraad { get; set; }
+    public List<VoedselItemVoedselVoorraadDto> VoedselVoorraad { get; set; }
 
     public List<VoedselItemIngredientDto> GerechtIngrediënten{ get; set; }
 

@@ -11,13 +11,13 @@ public class GerechtRepository : IGerechtRepository
 {
     private readonly VoedselVoorraadbeheerContext _context;
 
-    public GerechtRepository(VoedselVoorraadbeheerContext context)
+    public GerechtRepository(VoedselVoorraadbeheerContext context, IGerechtIngredientRepository ingredientRepository)
     {
         _context = context;
     }
-    public IEnumerable<GerechtDto> GetAllGerechten()
+    public async Task<IEnumerable<GerechtDto>> GetAllGerechtenAsync()
     {
-        return _context.Gerechten
+        var gerechten = await _context.Gerechten
             .Include(g => g.GerechtIngredienten)
              .ThenInclude(gi => gi.VoedselItem)
             .Select(g => new GerechtDto
@@ -41,18 +41,19 @@ public class GerechtRepository : IGerechtRepository
                         FotoBestandsnaam = gi.VoedselItem.FotoBestandsnaam,
                         Voedselgroep = gi.VoedselItem.Voedselgroep == null? null 
                             : new VoedselgroepDto{
-                                 VoedselgroepId = gi.VoedselItem.Voedselgroep.Id,
+                                 Id = gi.VoedselItem.Voedselgroep.Id,
                                  VoedselgroepNaam = gi.VoedselItem.Voedselgroep.VoedselgroepNaam
                              }
                     }
                 }).ToList()
             }) 
-            .ToList();
+            .ToListAsync();
+            return gerechten;
     }
 
-    public GerechtDto GetGerechtById(int id)
+    public async Task<GerechtDto> GetGerechtByIdAsync(int id)
     {
-        var x =   _context.Gerechten
+        var gerecht =  await _context.Gerechten
         .Include(g => g.GerechtIngredienten)
         .ThenInclude(gi => gi.VoedselItem)
         .Select(g => new GerechtDto
@@ -76,45 +77,93 @@ public class GerechtRepository : IGerechtRepository
                         FotoBestandsnaam = gi.VoedselItem.FotoBestandsnaam,
                         Voedselgroep = gi.VoedselItem.Voedselgroep == null? null 
                             : new VoedselgroepDto{
-                                 VoedselgroepId = gi.VoedselItem.Voedselgroep.Id,
+                                 Id = gi.VoedselItem.Voedselgroep.Id,
                                  VoedselgroepNaam = gi.VoedselItem.Voedselgroep.VoedselgroepNaam
                              }
                     }
                 }).ToList()
             })
-        .FirstOrDefault(g => g.Id == id);
+        .FirstOrDefaultAsync(g => g.Id == id);
 
-        return x;
+        return gerecht;
 
     }
 
-    public bool AddGerecht(Gerecht gerecht)
+    public async Task<ResultDataModel<Gerecht>> AddGerechtAsync(Gerecht gerecht)
     {
-        if (_context.Gerechten.Any(g => g.GerechtNaam == gerecht.GerechtNaam))
-            return false;
+        var resultModel = new ResultDataModel<Gerecht>();
+
+        var gezochtGerecht = await _context.Gerechten.AnyAsync(g => g.GerechtNaam == gerecht.GerechtNaam);
+        if (gezochtGerecht)
+        {
+            resultModel.Errors.Add($"Er bestaat al een gerecht met naam {gerecht.GerechtNaam}");
+            return resultModel;
+        }
 
         _context.Gerechten.Add(gerecht);
-        _context.SaveChanges();
-        return true;
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+            catch (Exception ex)
+        {
+            resultModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+            return resultModel;
+
+        }
+        resultModel.Data = gerecht;
+        return resultModel;
     }
 
-    public bool UpdateGerecht(int id, Gerecht gerecht)
+    public async Task<ResultDataModel<Gerecht>> UpdateGerechtAsync(int id, Gerecht gerecht)
     {
+        var resultModel = new ResultDataModel<Gerecht>();
+
         var existing = _context.Gerechten.FirstOrDefault(g => g.Id == id);
-        if (existing == null)
-            return false;
+        if (!resultModel.Success)
+        {
+            resultModel.Errors.Add($"Het gerecht met Id {id} is niet gevonden");
+            return resultModel;
+        }
+
 
         existing.GerechtNaam = gerecht.GerechtNaam;
         existing.GerechtPath = gerecht.GerechtPath;
-        _context.SaveChanges();
-        return true;
+        existing.FotoBestandsnaam = gerecht.FotoBestandsnaam ?? existing.FotoBestandsnaam;
+        existing.IsVerwijderd = gerecht.IsVerwijderd;
+        existing.GerechtIngredienten = gerecht.GerechtIngredienten
+                .Select(gi => new GerechtIngredient{
+                    Id = gi.Id,
+                    Hoeveelheid = gi.Hoeveelheid,
+                    Eenheid = gi.Eenheid,
+                    IsVerwijderd = gi.IsVerwijderd
+                })
+                .ToList();
+        
+        try
+        {
+            await  _context.SaveChangesAsync();
+        }
+            catch (Exception ex)
+        {
+            resultModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+            return resultModel;
+
+        }           
+        resultModel = new ResultDataModel<Gerecht> { Data = existing };
+        return resultModel;
     }
 
-    public bool DeleteGerecht(int id)
+    public async Task<ResultDataModel<Gerecht>> DeleteGerecht(int id)
     {
-        var gerecht = _context.Gerechten.FirstOrDefault(g => g.Id == id);
+        var resultModel = new ResultDataModel<Gerecht>();
+
+        var gerecht = await _context.Gerechten.FirstOrDefaultAsync(g => g.Id == id);
         if (gerecht == null)
-            return false;
+        {
+            resultModel.Errors.Add($"DHet gerecht met Id {id} werd niet gevonden.");
+            return resultModel;
+        }
 
         var gerechtIngredienten = _context.GerechtIngredienten
                                           .Where(gi => gi.Id == id)
@@ -127,9 +176,19 @@ public class GerechtRepository : IGerechtRepository
 
         _context.Gerechten.Remove(gerecht);
 
-        _context.SaveChanges();
+        try
+        {
+            await _context.SaveChangesAsync();
 
-        return true;
+        }
+        catch (Exception ex)
+        {
+            resultModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+            return resultModel;
+
+        }
+        resultModel.Data = gerecht;
+         return resultModel;
     }
 
     public IEnumerable<GerechtGerechtIngredientDTO> GetIngrediëntenPerGerecht(int gerechtId)
@@ -215,7 +274,16 @@ public class GerechtRepository : IGerechtRepository
             }
         }
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+
+        }
+        catch (Exception ex)
+        {
+            return false;
+
+        }  
         return true;
     }
 

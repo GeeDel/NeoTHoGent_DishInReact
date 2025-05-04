@@ -6,9 +6,9 @@ namespace VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
 public interface IVoedselgroepRepository
 {
-        IEnumerable<VoedselgroepDto> GetAllVoedselgroepen();
-        VoedselgroepDto GetVoedselgroepById(int id);
-        ResultDataModel<Voedselgroep> AddVoedselgroep(Voedselgroep voedselgroep);
-        bool UpdateVoedselgroep(int id, Voedselgroep voedselgroep);
-        bool DeleteVoedselgroep(int id, out string errorMessage);
+        Task<IEnumerable<Voedselgroep>> GetAllVoedselgroepen();
+        Task<Voedselgroep> GetVoedselgroepById(int id);
+        Task<ResultDataModel<Voedselgroep>> AddVoedselgroepAsync(VoedselgroepDto voedselgroep);
+        Task<ResultDataModel<Voedselgroep>> UpdateVoedselgroepAsync(int id, VoedselgroepDto voedselgroep);
+        Task<ResultDataModel<Voedselgroep>>  DeleteVoedselgroep(int id);
 }

@@ -6,11 +6,13 @@ namespace VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
 public interface IVoedselItemRepository
 {
-        IEnumerable<VoedselItemDto> GetAll();
-        IEnumerable<VoedselItemDto> GetVoedselitemByVoedselGroep(int id);
-        VoedselItemDto GetById(int id);
-        bool DeleteVoedselItem(int id, out string errorMessage);
-        public ResultDataModel<VoedselItem> AddVoedselItem(VoedselItem voedselItem);
-        Voedselgroep? GetVoedselgroepById(int id);
-        bool UpdateVoedselItem(int id, VoedselItem voedselitem);
+        Task<ResultDataModel<IEnumerable<VoedselItemDto>>> GetAllAsync();
+        Task<ResultDataModel<VoedselItemDto>> GetByIdAsync(int id);
+        Task<ResultDataModel<VoedselItem>> DeleteVoedselItem(int id);
+        Task<ResultDataModel<VoedselItem>> AddVoedselItemAsync(VoedselItem voedselItem);
+        Task<ResultDataModel<VoedselItem>> UpdateVoedselItemAsync(int id, VoedselItem voedselitem);
+
+  //      Voedselgroep? GetVoedselgroepById(int id);
+        Task<IEnumerable<VoedselItemDto>> GetVoedselitemByVoedselGroep(int id);
+
 }

@@ -1,5 +1,7 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using VoedselVoorraadbeheer.Api.Models;
 using VoedselVoorraadbeheer.Persistence.Entities;
 using VoedselVoorraadbeheer.Persistence.Repositories.DTOs;
 using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
@@ -21,21 +23,21 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<VoedselVoorraad>>> GetAllVoedselsAsync()
         {
-            var voedsels = await _voedselVoorraadRepository.GetAllVoedselsAsync();
+            var voedsels = await _voedselVoorraadRepository.GetAllVoorraadAsync();
             return Ok(voedsels);
         }
 
         [HttpGet("Vervallijst")]
         public async Task<ActionResult<IEnumerable<VoedselVoorraad>>> GetTop5VoedselsBijnaVervalAsync()
         {
-            var voedsels = await _voedselVoorraadRepository.GetTop5VoedselsBijnaVervalAsync();
+            var voedsels = await _voedselVoorraadRepository.GetTop5VoorraadBijnaVervalAsync();
             return Ok(voedsels);
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<VoedselVoorraadDto>> GetVoedselById(int id)
         {
-            var voedsel = await _voedselVoorraadRepository.GetVoedselByIdAsync(id);
+            var voedsel = await _voedselVoorraadRepository.GetVoorraadByIdAsync(id);
 
             if (voedsel == null)
             {
@@ -56,47 +58,61 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
 
         [HttpPost]
-        public ActionResult<VoedselVoorraad> AddVoedsel([FromBody] VoedselVoorraad voedsel)
+        public async Task<ActionResult<VoedselVoorraad>> AddVoedselAsync([FromBody] VoorraadRequestModel voorraadRequest)
         {
-            if (voedsel.Hoeveelheid <= 0)
+            if (voorraadRequest.Hoeveelheid <= 0)
             {
                 return BadRequest("De hoeveelheid moet een positief getal zijn.");
             }
 
-            voedsel.DatumInVoorraad = DateTime.Now;
+            VoedselVoorraad newVoorraad = new VoedselVoorraad{
+                Hoeveelheid = voorraadRequest.Hoeveelheid,
+                DatumInVoorraad = DateTime.Now,
+                Houdbaarheidsdatum = DateTime.Now.AddYears(10),
+                IsVerwijderd = voorraadRequest.IsVerwijderd,
+                VoedselItemId = voorraadRequest.VoedselItemId,
+                FotoLink= "_"
+            };
 
-            var result = _voedselVoorraadRepository.AddVoedsel(voedsel);
-            if (!result)
+            var  result = await _voedselVoorraadRepository.AddVoorraadAsync(newVoorraad);
+            if (!result.Success)
             {
-                return BadRequest("Voedsel bestaat al of de gegevens zijn ongeldig.");
+                return BadRequest(result.Errors);
             }
 
-            return CreatedAtAction(nameof(GetVoedselById), new { id = voedsel.Id }, voedsel);
+            return CreatedAtAction(nameof(GetVoedselById), new { id = result.Data.Id }, result.Data);
         }
 
         [HttpPut("{id}")]
-        public ActionResult UpdateVoedsel(int id, [FromBody] VoedselVoorraad voedsel)
+        public async Task<ActionResult> UpdateVoedsel(int id, [FromBody] VoorraadRequestModel voorraadRequest)
         {
-            if (voedsel.Hoeveelheid < 0)
+            if (voorraadRequest.Hoeveelheid < 0)
             {
                 return BadRequest("De hoeveelheid moet null of een positief getal zijn.");
             }
-
-            var result = _voedselVoorraadRepository.UpdateVoedsel(id, voedsel);
-            if (!result)
+            VoedselVoorraad updVoorraad = new VoedselVoorraad{
+                Id = id,
+                Hoeveelheid = voorraadRequest.Hoeveelheid,
+                DatumInVoorraad = DateTime.Now,
+                Houdbaarheidsdatum = DateTime.Now.AddYears(10),
+                IsVerwijderd = voorraadRequest.IsVerwijderd,
+                VoedselItemId = voorraadRequest.VoedselItemId
+            };
+            var result = await _voedselVoorraadRepository.UpdateVoorraadAsync(id, updVoorraad);
+            if (!result.Success)
             {
                 return NotFound($"Voedsel met ID {id} niet gevonden.");
             }
 
-            return NoContent();
+            return Ok($"Voorraad gewijzigd {result.Data.Id} - {result.Data.Hoeveelheid} is aangepast");
         }
 
         // DELETE: api/Voedsel/{id}
         [HttpDelete("{id}")]
         public ActionResult DeleteVoedsel(int id)
         {
-            var result = _voedselVoorraadRepository.DeleteVoedsel(id);
-            if (!result)
+            var result = _voedselVoorraadRepository.DeleteVoorraad(id);
+            if (result==null)
             {
                 return NotFound($"Voedsel met ID {id} niet gevonden.");
             }
@@ -108,7 +124,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         public async Task<ActionResult<IEnumerable<GerechtDto>>> GetGerechtenMetTop5VoedselsAsync()
         {
 
-            var top5Voedsels = await _voedselVoorraadRepository.GetTop5VoedselsBijnaVervalAsync();
+            var top5Voedsels = await _voedselVoorraadRepository.GetTop5VoorraadBijnaVervalAsync();
 
             if (top5Voedsels == null || !top5Voedsels.Any())
             {

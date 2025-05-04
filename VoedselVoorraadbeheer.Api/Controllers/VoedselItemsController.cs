@@ -18,17 +18,17 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         }
 
         [HttpGet]
-        public IActionResult Get()
+        public async Task<ActionResult<IEnumerable<VoedselItem>>> Get()
         {
-            var voedselitems = _voedselItemRepository.GetAll();
+            var voedselitems = await _voedselItemRepository.GetAllAsync();
             return Ok(voedselitems);
         }
 
 
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public async Task<ActionResult<VoedselItem>> GetByIdAsync(int id)
         {
-            var voedselItem = _voedselItemRepository.GetById(id);
+            var voedselItem = await _voedselItemRepository.GetByIdAsync(id);
             if (voedselItem == null)
             {
                 return NotFound(new { Message = $"VoedselItem with ID {id} not found." });
@@ -46,24 +46,21 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         
 
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var voedselItem = _voedselItemRepository.GetById(id);
+            var voedselItem = await _voedselItemRepository.GetByIdAsync(id);
             if (voedselItem == null)
             {
-                return NotFound(new { Message = $"VoedselItem with ID {id} not found." });
+                return NotFound(new { Message = $"VoedselItem met ID {id} niet gevonden." });
             }
+            var itemTeWissen = await _voedselItemRepository.DeleteVoedselItem(id);
+            return Ok($"Item verwijderd: {id} - {itemTeWissen.Data.VoedselItemNaam}"); 
 
-            if (!_voedselItemRepository.DeleteVoedselItem(id, out string errorMessage))
-            {
-                return BadRequest(new { Message = errorMessage });
-            }
-
-            return NoContent();
+ 
         }
 
         [HttpPost]
-        public ActionResult<VoedselItemResponseModel> AddVoedselItem([FromBody] VoedselItemRequestModel voedselItem)
+        public async Task<ActionResult<VoedselItemResponseModel>> AddVoedselItemAsync([FromBody] VoedselItemMultipartRequestModel voedselItem)
         {
             
             if (voedselItem == null)
@@ -73,21 +70,21 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
 
             
-            var existingVoedselgroep = _voedselItemRepository.GetVoedselgroepById(voedselItem.VoedselgroepId);
+            var existingVoedselgroep = await _voedselItemRepository.GetByIdAsync(voedselItem.VoedselgroepId);
             if (existingVoedselgroep == null)
             {
                 return BadRequest(new { Message = "Ongeldige voedselgroep (Id: {voedselItem.VoedselgroepId})." });
             }
 
             VoedselItem nieuwItem = new VoedselItem{
-                VoedselItemNaam= "Tong", //voedselItem.VoedselItemNaam,
+                VoedselItemNaam= voedselItem.VoedselItemNaam,
                 VoedselItemPath = voedselItem.VoedselItemPath,
                 Eenheid = voedselItem.Eenheid,
                 FotoBestandsnaam = voedselItem.FotoBestandsnaam,
                 IsVerwijderd = voedselItem.IsVerwijderd,
                 VoedselgroepId = voedselItem.VoedselgroepId
             };
-            var result = _voedselItemRepository.AddVoedselItem(nieuwItem);
+            var result = await _voedselItemRepository.AddVoedselItemAsync(nieuwItem);
             if (!result.Success)
             {
                 return BadRequest(new { Message = "VoedselItem bestaat al." });
@@ -102,19 +99,35 @@ namespace VoedselVoorraadbeheer.Api.Controllers
                 VoedselgroepId = result.Data.VoedselgroepId
             };
             
-            return CreatedAtAction(nameof(GetById), new { id = createdItem.Id }, createdItem);
+            return CreatedAtAction(nameof(GetByIdAsync), new { id = createdItem.Id }, createdItem);
         }
 
         [HttpPut("{id}")]
-        public ActionResult UpdateVoedselItem(int id, [FromBody] VoedselItem voedselItem)
+        public async Task<ActionResult> UpdateVoedselItemAsync(int id, [FromBody] VoedselItemMultipartRequestModel voedselItem)
         {
-            var result = _voedselItemRepository.UpdateVoedselItem(id, voedselItem);
-            if (!result)
+            var resultSearch = await _voedselItemRepository.GetByIdAsync(id);
+            if (!resultSearch.Success)
             {
                 return NotFound($"VoedselItem met ID {id} niet gevonden.");
             }
 
-            return NoContent();
+            VoedselItem wijzigItem = new VoedselItem{
+                Id = id,
+                VoedselItemNaam= voedselItem.VoedselItemNaam,
+                VoedselItemPath = voedselItem.VoedselItemPath,
+                Eenheid = voedselItem.Eenheid,
+                FotoBestandsnaam = voedselItem.FotoBestandsnaam,
+                IsVerwijderd = voedselItem.IsVerwijderd,
+                VoedselgroepId = voedselItem.VoedselgroepId
+            };
+
+            var resultUpdate = await _voedselItemRepository.UpdateVoedselItemAsync(id, wijzigItem);
+
+            if (resultUpdate.Success)
+            {
+                return Ok($"Item {resultUpdate.Data.Id} - {resultUpdate.Data.VoedselItemNaam} is aangepast");
+            }
+            return BadRequest(resultUpdate.Errors);
         }
     }
 }

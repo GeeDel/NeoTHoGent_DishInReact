@@ -16,137 +16,161 @@ public class VoedselItemRepository : IVoedselItemRepository
             _context = context;
         }
 
-        public IEnumerable<VoedselItemDto> GetAll()
+        public async Task<ResultDataModel<IEnumerable<VoedselItemDto>>> GetAllAsync()
         {
+            ResultDataModel<IEnumerable<VoedselItemDto>> resultDataModel= new ResultDataModel<IEnumerable<VoedselItemDto>>();
             //oorspronkelijk return _context.VoedselItems.ToList();
-            var vis = _context.VoedselItems
-            .Include(v => v.Voedselgroep)
-            .Include(v => v.GerechtIngredienten)
-            .Include(v => v.VoedselVoorraad)
-            .Select(v => new VoedselItemDto
-            {
-                Id = v.Id,
-                VoedselItemNaam = v.VoedselItemNaam,
-                VoedselItemPath = v.VoedselItemPath,
-                Eenheid = v.Eenheid,
-                FotoBestandsnaam = v.FotoBestandsnaam,
-                Voedselgroep = new VoedselgroepDto
+            try{
+                var alle =  await _context.VoedselItems
+                .Include(v => v.Voedselgroep)
+                .Include(v => v.GerechtIngredienten)
+                .Include(v => v.VoedselVoorraad)
+                .Select(v => new VoedselItemDto
                 {
-                    VoedselgroepId = v.Id,
-                    VoedselgroepNaam = v.VoedselItemNaam
-                },
-                VoedselVoorraad = v.VoedselVoorraad.Select(  v =>  new VoedselVoorraadDto{
-                    VoedselId = v.Id,
-                    VoedselNaam = v.VoedselItem.VoedselItemNaam,
-                    VoedselItemPath = v.VoedselItem.VoedselItemPath,
-                    VoedselEenheid = v.VoedselItem.Eenheid,
-                    DatumInVoorraad = v.DatumInVoorraad,
-                    Houdbaarheidsdatum = v.Houdbaarheidsdatum,
-                    VoedselItemId = v.VoedselItem.Id,
-                    VoedselgroepNaam = v.VoedselItem.Voedselgroep.VoedselgroepNaam,
-                    isVerwijderd = v.IsVerwijderd
-
-                }
-                ).ToList(),
-                GerechtIngrediënten = v.GerechtIngredienten.Select( v => new VoedselItemIngredientDto{
-
                     Id = v.Id,
-                    Hoeveelheid = v.Hoeveelheid,
+                    VoedselItemNaam = v.VoedselItemNaam,
+                    VoedselItemPath = v.VoedselItemPath,
                     Eenheid = v.Eenheid,
-                    IsVerwijderd = v.IsVerwijderd
+                    FotoBestandsnaam = v.FotoBestandsnaam,
+                    Voedselgroep = new VoedselgroepDto
+                    {
+                        Id = v.Id,
+                        VoedselgroepNaam = v.VoedselItemNaam,
+                        IsVerwijderd = v.IsVerwijderd,
+                    },
+                    VoedselVoorraad = v.VoedselVoorraad.Select(  v =>  new VoedselItemVoedselVoorraadDto{
+                        VoedselId = v.Id,
+                        DatumInVoorraad = v.DatumInVoorraad,
+                        Houdbaarheidsdatum = v.Houdbaarheidsdatum,
+                        Hoeveelheid = v.Hoeveelheid,
+                        isVerwijderd = v.IsVerwijderd
+
+                    }
+                    ).ToList(),
+                    GerechtIngrediënten = v.GerechtIngredienten.Select( v => new VoedselItemIngredientDto{
+
+                        Id = v.Id,
+                        Hoeveelheid = v.Hoeveelheid,
+                        Eenheid = v.Eenheid,
+                        IsVerwijderd = v.IsVerwijderd
 
 
-                }).ToList()
-                })
-            .ToList();
+                    }).ToList()
+                    })
+                .ToListAsync();
+                resultDataModel.Data = alle;
+                return resultDataModel;
+            }
+            catch (Exception ex)
+            {
+                resultDataModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+                return resultDataModel;
 
+            }
 
-            return vis;
         }
 
-        public VoedselItemDto GetById(int id)
+        public async Task<ResultDataModel<VoedselItemDto>> GetByIdAsync(int id)
         {
            // oorspronkelijk return _context.VoedselItems.FirstOrDefault(v =>v.Id  == id);
+            ResultDataModel<VoedselItemDto> resultDataModel= new ResultDataModel<VoedselItemDto>();
 
-            var vi = _context.VoedselItems
-            .Include(v => v.Voedselgroep)
-            .Include(v => v.GerechtIngredienten)
-            .Include(v => v.VoedselVoorraad)
-            .Select(v => new VoedselItemDto
+            try
             {
-                Id = v.Id,
-                VoedselItemNaam = v.VoedselItemNaam,
-                VoedselItemPath = v.VoedselItemPath,
-                Eenheid = v.Eenheid,
-                FotoBestandsnaam = v.FotoBestandsnaam,
-                Voedselgroep = new VoedselgroepDto
+                    var voedselItem =  await _context.VoedselItems
+                .Include(v => v.Voedselgroep)
+                .Include(v => v.GerechtIngredienten)
+                .Include(v => v.VoedselVoorraad)
+                .Select(v => new VoedselItemDto
                 {
-                    VoedselgroepId = v.Id,
-                    VoedselgroepNaam = v.VoedselItemNaam
-                },
-                VoedselVoorraad = v.VoedselVoorraad.Select(  v =>  new VoedselVoorraadDto{
-                    VoedselId = v.Id,
-                    VoedselNaam = v.VoedselItem.VoedselItemNaam,
-                    VoedselItemPath = v.VoedselItem.VoedselItemPath,
-                    VoedselEenheid = v.VoedselItem.Eenheid,
-                    DatumInVoorraad = v.DatumInVoorraad,
-                    Houdbaarheidsdatum = v.Houdbaarheidsdatum,
-                    VoedselItemId = v.VoedselItem.Id,
-                    VoedselgroepNaam = v.VoedselItem.Voedselgroep.VoedselgroepNaam,
-                    isVerwijderd = v.IsVerwijderd
-
-                }
-                ).ToList(),
-                GerechtIngrediënten = v.GerechtIngredienten.Select( v => new VoedselItemIngredientDto{
-
                     Id = v.Id,
-                    Hoeveelheid = v.Hoeveelheid,
+                    VoedselItemNaam = v.VoedselItemNaam,
+                    VoedselItemPath = v.VoedselItemPath,
                     Eenheid = v.Eenheid,
-                    IsVerwijderd = v.IsVerwijderd
+                    FotoBestandsnaam = v.FotoBestandsnaam,
+                    Voedselgroep = new VoedselgroepDto
+                    {
+                        Id = v.Id,
+                        VoedselgroepNaam = v.VoedselItemNaam,
+                        IsVerwijderd = v.IsVerwijderd,
+                    },
+                    VoedselVoorraad = v.VoedselVoorraad.Select(  v =>  new VoedselItemVoedselVoorraadDto{
+                        VoedselId = v.Id,
+                        DatumInVoorraad = v.DatumInVoorraad,
+                        Houdbaarheidsdatum = v.Houdbaarheidsdatum,
+                        Hoeveelheid = v.Hoeveelheid,
+                        isVerwijderd = v.IsVerwijderd
+
+                    }
+                    ).ToList(),
+                    GerechtIngrediënten = v.GerechtIngredienten.Select( v => new VoedselItemIngredientDto{
+
+                        Id = v.Id,
+                        Hoeveelheid = v.Hoeveelheid,
+                        Eenheid = v.Eenheid,
+                        IsVerwijderd = v.IsVerwijderd
 
 
-                }).ToList()
-                })
-                .ToList()
-            .FirstOrDefault(v => v.Id == id);
+                    }).ToList()
+                    })
+                    .FirstOrDefaultAsync(v => v.Id == id);
+                    resultDataModel.Data = voedselItem;
+            }
+            catch (Exception ex)
+            {
+                resultDataModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+                return resultDataModel;
 
-        
-        return vi;
-
+            }
+            return resultDataModel;
+            
         }
 
-        public bool DeleteVoedselItem(int id, out string errorMessage)
+    public async Task<ResultDataModel<VoedselItem>>  DeleteVoedselItem(int id)
         {
-            errorMessage = string.Empty;
+            var resultModel = new ResultDataModel<VoedselItem>();
 
-            var voedselItem = _context.VoedselItems.Find(id);
+            var voedselItem = await _context.VoedselItems.FindAsync(id);
             if (voedselItem == null)
             {
-                errorMessage = "Het VoedselItem is niet gevonden.";
-                return false;
+                 resultModel.Errors.Add($"De voedselgroep met Id {id} werd niet gevonden.");
+                 return resultModel;
             }
 
             bool heeftGekoppeldeVoedsel = _context.VoedselVoorraad.Any(v => v.VoedselItemId == id);
             if (heeftGekoppeldeVoedsel)
             {
-                errorMessage = "Het VoedselItem kan niet worden verwijderd omdat het nog gekoppeld is aan Voedselrecords in de voorraad.";
-                return false;
+                resultModel.Errors.Add($"Het item met Id {id} kan niet worden verwijderd: gekoppeld aan items voorraad.");
+                return resultModel;
             }
 
             bool heeftGekoppeldeGerechtIngredient = _context.GerechtIngredienten.Any(gi => gi.VoedselItemId == id);
             if (heeftGekoppeldeGerechtIngredient)
             {
-                errorMessage = "Het VoedselItem kan niet worden verwijderd omdat het nog gekoppeld is aan GerechtIngredient-records.";
-                return false;
-            }
+                resultModel.Errors.Add($"Het item met Id {id} kan niet worden verwijderd: gekoppeld aan items ingrediënt.");
+                return resultModel;
 
+            }
             _context.VoedselItems.Remove(voedselItem);
-            _context.SaveChanges();
-            return true;
+
+
+            try
+            {
+                await _context.SaveChangesAsync();
+
+            }
+            catch (Exception ex)
+            {
+                resultModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+                return resultModel;
+
+            }
+                resultModel.Data = voedselItem;
+                return resultModel;
         }
 
 
-        public ResultDataModel<VoedselItem> AddVoedselItem(VoedselItem voedselItem)
+        public async Task<ResultDataModel<VoedselItem>> AddVoedselItemAsync(VoedselItem voedselItem)
         {
             var resultModel = new ResultDataModel<VoedselItem>();
 
@@ -156,11 +180,9 @@ public class VoedselItemRepository : IVoedselItemRepository
                 resultModel.Errors.Add($"We vondel al een voedselgroep met naam  {voedselItem.VoedselItemNaam}");
                 return resultModel;
             }
-
-
             _context.VoedselItems.Add(voedselItem);
             try{
-            _context.SaveChanges();
+                await _context.SaveChangesAsync();
             }
                 catch (Exception ex)
             {
@@ -171,25 +193,55 @@ public class VoedselItemRepository : IVoedselItemRepository
             resultModel = new ResultDataModel<VoedselItem> { Data = voedselItem };
             return resultModel;
         }
-        public Voedselgroep? GetVoedselgroepById(int id)
+        public async Task<ResultDataModel<Voedselgroep>> GetVoedselgroepById(int id)
         {
-            return _context.Voedselgroepen.Find(id);
+            var resultModel = new ResultDataModel<Voedselgroep>();
+
+            var result = await _context.Voedselgroepen.FindAsync(id);
+            if (!resultModel.Success)
+            {
+                resultModel.Errors.Add($"We vonden geen voedselgroep met Id  {id}");
+                return resultModel;
+            }
+            resultModel.Data = result;
+            return resultModel;
         }
 
 
-        public bool UpdateVoedselItem(int id, VoedselItem voedselitem)
+        public async Task<ResultDataModel<VoedselItem>> UpdateVoedselItemAsync(int id, VoedselItem voedselItem)
         {
-            var existing = _context.VoedselItems.FirstOrDefault(v => v.Id == id);
+            var resultModel = new ResultDataModel<VoedselItem>();
+            var existing = await _context.VoedselItems.FirstOrDefaultAsync(v => v.Id == id);
+
+
             if (existing == null)
-                return false;
+            {
+                resultModel.Errors.Add($"Geen item gevonden met Id  {voedselItem.Id}");
+                return resultModel;
+            }
 
-            existing.VoedselItemNaam = voedselitem.VoedselItemNaam;
-            existing.Eenheid = voedselitem.Eenheid;
-            _context.SaveChanges();
-            return true;
+            existing.VoedselItemNaam = voedselItem.VoedselItemNaam;
+            existing.VoedselItemPath = voedselItem.VoedselItemPath;
+            existing.Eenheid = voedselItem.Eenheid;
+            existing.IsVerwijderd = voedselItem.IsVerwijderd;
+            existing.FotoBestandsnaam = voedselItem.FotoBestandsnaam == null ? existing.FotoBestandsnaam : voedselItem.FotoBestandsnaam;
+            existing.VoedselgroepId = voedselItem.Id;
+            try
+            {
+                await _context.SaveChangesAsync();
+
+            }
+            catch (Exception ex)
+            {
+                resultModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+                return resultModel;
+
+            }
+            resultModel.Data = existing;
+            return resultModel;
         }
 
-    public IEnumerable<VoedselItemDto> GetVoedselitemByVoedselGroep(int id)
+    public Task<IEnumerable<VoedselItemDto>> GetVoedselitemByVoedselGroep(int id)
     {
         throw new NotImplementedException();
     }

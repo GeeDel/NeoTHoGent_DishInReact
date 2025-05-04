@@ -10,5 +10,5 @@ public class GerechtDto
     public string FotoBestandsnaam { get; set; }
     public byte IsVerwijderd { get; set; }
 
-    public List<GerechtIngredientDto> GerechtIngredienten { get; set; }
+    public IEnumerable<GerechtIngredientDto> GerechtIngredienten { get; set; }
 }
