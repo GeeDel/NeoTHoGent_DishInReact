@@ -7,12 +7,12 @@ public class Gerecht
 {
     public int Id { get; set; }
 
-    public string GerechtNaam { get; set; } = null!;
+    public string GerechtNaam { get; set; }
 
-    public string GerechtPath { get; set; } = null!;
-    public string? FotobestandsNaam { get; set; }
+    public string GerechtPath { get; set; }
+    public string FotoBestandsnaam { get; set; }
 
     public byte IsVerwijderd { get; set; }
 
-    public virtual ICollection<GerechtIngredient>? GerechtIngredients { get; set; } = new List<GerechtIngredient>();
+    public ICollection<GerechtIngredient> GerechtIngredienten { get; set; }
 }

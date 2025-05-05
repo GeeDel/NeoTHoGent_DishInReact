@@ -14,8 +14,8 @@ public class VoedselItem
 
     // Relationships
     public int VoedselgroepId { get; set; }
-    public virtual Voedselgroep Voedselgroep { get; set; }
+    public Voedselgroep Voedselgroep { get; set; }
 
-    public virtual ICollection<GerechtIngredient> GerechtIngredients { get; set; } = new List<GerechtIngredient>();
-    public virtual ICollection<VoedselVoorraad> VoedselVoorraad { get; set; } = new List<VoedselVoorraad>();
+    public ICollection<GerechtIngredient> GerechtIngredienten { get; set; }
+    public ICollection<VoedselVoorraad> VoedselVoorraad { get; set; }
 }
