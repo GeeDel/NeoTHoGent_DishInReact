@@ -21,7 +21,7 @@ public class VoedselItemRepository : IVoedselItemRepository
             ResultDataModel<IEnumerable<VoedselItemDto>> resultDataModel= new ResultDataModel<IEnumerable<VoedselItemDto>>();
             //oorspronkelijk return _context.VoedselItems.ToList();
             try{
-                var alle =  await _context.VoedselItems
+                resultDataModel.Data =  await _context.VoedselItems
                 .Include(v => v.Voedselgroep)
                 .Include(v => v.GerechtIngredienten)
                 .Include(v => v.VoedselVoorraad)
@@ -58,8 +58,6 @@ public class VoedselItemRepository : IVoedselItemRepository
                     }).ToList()
                     })
                 .ToListAsync();
-                resultDataModel.Data = alle;
-                return resultDataModel;
             }
             catch (Exception ex)
             {
@@ -67,6 +65,13 @@ public class VoedselItemRepository : IVoedselItemRepository
                 return resultDataModel;
 
             }
+            if (resultDataModel.Data == null)
+            {
+                resultDataModel.Errors.Add($"Geen enkele voedselgroep gevonden.");
+                return resultDataModel;
+            }
+            return resultDataModel;
+
 
         }
 
@@ -77,7 +82,7 @@ public class VoedselItemRepository : IVoedselItemRepository
 
             try
             {
-                    var voedselItem =  await _context.VoedselItems
+                resultDataModel.Data =  await _context.VoedselItems
                 .Include(v => v.Voedselgroep)
                 .Include(v => v.GerechtIngredienten)
                 .Include(v => v.VoedselVoorraad)
@@ -114,7 +119,6 @@ public class VoedselItemRepository : IVoedselItemRepository
                     }).ToList()
                     })
                     .FirstOrDefaultAsync(v => v.Id == id);
-                    resultDataModel.Data = voedselItem;
             }
             catch (Exception ex)
             {
@@ -122,8 +126,11 @@ public class VoedselItemRepository : IVoedselItemRepository
                 return resultDataModel;
 
             }
-            return resultDataModel;
-            
+        if (resultDataModel.Data == null){
+                resultDataModel.Errors.Add($"Voedselitem met Id {id} is niet gevonden.");
+                return resultDataModel;
+        }
+        return resultDataModel;            
         }
 
     public async Task<ResultDataModel<VoedselItem>>  DeleteVoedselItem(int id)

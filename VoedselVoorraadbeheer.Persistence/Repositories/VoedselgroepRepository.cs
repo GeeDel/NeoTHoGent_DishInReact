@@ -16,28 +16,56 @@ private readonly VoedselVoorraadbeheerContext _context;
         _context = context;
     }
 
-    public async Task<IEnumerable<Voedselgroep>> GetAllVoedselgroepen()
+    public async Task<ResultDataModel<IEnumerable<Voedselgroep>>> GetAllVoedselgroepen()
     {
-        var alleGroepen =  await  _context.Voedselgroepen
+        ResultDataModel<IEnumerable<Voedselgroep>> resultModel = new ResultDataModel<IEnumerable<Voedselgroep>>();
+        try
+        {
+
+        
+        resultModel.Data =  await  _context.Voedselgroepen
                  .Select(vg => new Voedselgroep{
                     Id = vg.Id,
                     VoedselgroepNaam = vg.VoedselgroepNaam,
                     IsVerwijderd = vg.IsVerwijderd
                  })
                  .ToListAsync();
-        return alleGroepen;
+        }
+        catch (Exception ex)
+        {
+                resultModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+                return resultModel;
+        }
+        if (resultModel.Data == null){
+                resultModel.Errors.Add($"Geen enkele voedselgroep gevonden.");
+                return resultModel;
+        }
+        return resultModel;
     }
 
-    public async Task<Voedselgroep> GetVoedselgroepById(int id)
+
+    public async Task<ResultDataModel<Voedselgroep>> GetVoedselgroepById(int id)
     {
-        var groep = await  _context.Voedselgroepen
+        ResultDataModel<Voedselgroep> resultModel = new ResultDataModel<Voedselgroep>();
+        try{
+        resultModel.Data = await  _context.Voedselgroepen
                  .Select(vg => new Voedselgroep{
                     Id = vg.Id,
                     VoedselgroepNaam = vg.VoedselgroepNaam,
                     IsVerwijderd = vg.IsVerwijderd
                  })
                 .FirstOrDefaultAsync(vg => vg.Id == id);
-        return groep;
+        }
+        catch (Exception ex)
+        {
+                resultModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+                return resultModel;
+        }
+        if (resultModel.Data == null){
+                resultModel.Errors.Add($"Voedselgroep met Id {id} is niet gevonden.");
+                return resultModel;
+        }
+        return resultModel;
     }
 
     public async Task<ResultDataModel<Voedselgroep>> AddVoedselgroepAsync(VoedselgroepDto voedselgroep)

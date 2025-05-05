@@ -23,30 +23,40 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<VoedselVoorraad>>> GetAllVoedselsAsync()
         {
-            var voedsels = await _voedselVoorraadRepository.GetAllVoorraadAsync();
-            return Ok(voedsels);
+            var voorraad = await _voedselVoorraadRepository.GetAllVoorraadAsync();
+            if(!voorraad.Success)
+            {
+                return NotFound(voorraad.Errors);
+
+            }
+            return Ok(voorraad.Data);
         }
 
-        [HttpGet("Vervallijst")]
-        public async Task<ActionResult<IEnumerable<VoedselVoorraad>>> GetTop5VoedselsBijnaVervalAsync()
-        {
-            var voedsels = await _voedselVoorraadRepository.GetTop5VoorraadBijnaVervalAsync();
-            return Ok(voedsels);
-        }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<VoedselVoorraadDto>> GetVoedselById(int id)
         {
-            var voedsel = await _voedselVoorraadRepository.GetVoorraadByIdAsync(id);
-
-            if (voedsel == null)
+            var voorraad = await _voedselVoorraadRepository.GetVoorraadByIdAsync(id);
+            if(!voorraad.Success)
             {
-                return NotFound($"Voedsel met ID {id} niet gevonden.");
-            }
+                return NotFound(voorraad.Errors);
 
-            return Ok(voedsel); 
+            }
+            return Ok(voorraad.Data);
 
         }
+
+
+        [HttpGet("Vervallijst")]
+        public async Task<ActionResult<IEnumerable<VoedselVoorraad>>> GetTop5VoedselsBijnaVervalAsync()
+        {
+            var voorraad = await _voedselVoorraadRepository.GetTop5VoorraadBijnaVervalAsync();
+            if(voorraad == null)
+            {
+                return NotFound();
+
+            }
+            return Ok(voorraad);        }
 
         [HttpGet("{id}/sum")]
         public async Task<ActionResult<VoedselVoorraadDto>> GetVoedselByVoedselItemIdAsync(int id)

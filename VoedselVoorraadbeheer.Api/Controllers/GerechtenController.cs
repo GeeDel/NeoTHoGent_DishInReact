@@ -26,11 +26,11 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         {
             var gerechten = await _gerechtenRepository.GetAllGerechtenAsync();
 
-            if (gerechten == null)
+            if (!gerechten.Success)
             {
-                return NotFound("Geen gerechten gevonden.");
+                return NotFound(gerechten.Errors);
             }
-            return Ok(gerechten);
+            return Ok(gerechten.Data);
         }
 
         // GET: api/gerechten/{id}
@@ -39,12 +39,12 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         {
             var gerecht = await _gerechtenRepository.GetGerechtByIdAsync(id);
 
-            if (gerecht == null)
+            if (!gerecht.Success)
             {
-                return NotFound($"Gerecht met ID {id} niet gevonden.");
+                return NotFound(gerecht.Errors);
             }
 
-            return Ok(gerecht);
+            return Ok(gerecht.Data);
         }
 
         // POST: api/gerechten
@@ -56,11 +56,6 @@ namespace VoedselVoorraadbeheer.Api.Controllers
                 return BadRequest("Geen input");
             }
 
-   /*         var ingredienten =  _ingredientRepository.GetAllIngrediënten()
-                  .Where(g => gerecht.IngredientenIds.Contains(g.Id)).ToList();
-                  var x = ingredienten.FirstOrDefault();
-
-    */
             Gerecht nieuw = new Gerecht{
                 GerechtNaam = gerecht.GerechtNaam,
                 GerechtPath = gerecht.GerechtPath,
@@ -116,7 +111,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             {
                 return NotFound($"Gerecht met ID {id} niet gevonden.");
             }
-            var wis = await _gerechtenRepository.DeleteGerecht(id);
+            await _gerechtenRepository.DeleteGerecht(id);
             return Ok($"Gerecht verwijderd: {id} - {gerechtResult.Data.GerechtNaam}"); 
         }
 

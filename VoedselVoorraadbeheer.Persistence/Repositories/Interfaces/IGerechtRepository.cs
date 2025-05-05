@@ -6,8 +6,8 @@ namespace VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
 public interface IGerechtRepository
 {
-        Task<IEnumerable<GerechtDto>> GetAllGerechtenAsync();
-        Task<GerechtDto> GetGerechtByIdAsync(int id);
+        Task<ResultDataModel<IEnumerable<GerechtDto>>> GetAllGerechtenAsync();
+        Task<ResultDataModel<GerechtDto>> GetGerechtByIdAsync(int id);
         Task<ResultDataModel<Gerecht>> AddGerechtAsync(Gerecht gerecht);
         Task<ResultDataModel<Gerecht>> UpdateGerechtAsync(int id, Gerecht gerecht);
         Task<ResultDataModel<Gerecht>> DeleteGerecht(int id);

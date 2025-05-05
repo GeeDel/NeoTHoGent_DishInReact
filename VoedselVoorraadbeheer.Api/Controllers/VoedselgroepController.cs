@@ -22,20 +22,24 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         public async Task<ActionResult<IEnumerable<Voedselgroep>>> GetAllVoedselgroepen()
         {
             var voedselgroepen = await _voedselgroepRepository.GetAllVoedselgroepen();
-            return Ok(voedselgroepen); 
+            if (!voedselgroepen.Success)
+            {
+                return NotFound(voedselgroepen.Errors);
+            }
+            return Ok(voedselgroepen.Data); 
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<Voedselgroep>> GetVoedselgroepById(int id)
         {
             var voedselgroep = await _voedselgroepRepository.GetVoedselgroepById(id);
-            if (voedselgroep == null)
+            if (!voedselgroep.Success)
            {
-                return NotFound($"Voedselgroep met ID {id} niet gevonden.");
+                return NotFound(voedselgroep.Errors);
             }
             
 
-            return Ok(voedselgroep); 
+            return Ok(voedselgroep.Data); 
         }
 
         [HttpPost]
