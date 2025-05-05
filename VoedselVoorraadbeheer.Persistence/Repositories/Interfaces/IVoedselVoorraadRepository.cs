@@ -6,7 +6,7 @@ namespace VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
 public interface IVoedselVoorraadRepository
 {
-        Task<IEnumerable<VoedselVoorraadDto>> GetAllVoorraadAsync();
+        Task<ResultDataModel<IEnumerable<VoedselVoorraadDto>>> GetAllVoorraadAsync();
 
         Task<ResultDataModel<VoedselVoorraadDto>> GetVoorraadByIdAsync(int id);
         Task<IEnumerable<VoedselVoorraadDto>> GetVoedselByVoedselItemIdAsync(int id);

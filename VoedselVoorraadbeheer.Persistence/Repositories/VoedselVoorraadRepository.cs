@@ -33,17 +33,32 @@ public class VoedselVoorraadRepository : IVoedselVoorraadRepository
         }
 
 
-        public async Task<IEnumerable<VoedselVoorraadDto>> GetAllVoorraadAsync()
+        public async Task<ResultDataModel<IEnumerable<VoedselVoorraadDto>>> GetAllVoorraadAsync()
         {
-            var voedsels = await _context.VoedselVoorraad
+            ResultDataModel<IEnumerable<VoedselVoorraadDto>> resultDataModel= new ResultDataModel<IEnumerable<VoedselVoorraadDto>>();
+            try
+            {
+                var voedsels = await _context.VoedselVoorraad
                 .Include(v => v.VoedselItem)
                 .ThenInclude(i => i.Voedselgroep)
                 .Where(v => v.Houdbaarheidsdatum > DateTime.Now )
                 .ToListAsync();
 
-            var result = voedsels.Select(v => MapToVoedselDto(v)).ToList();
+                resultDataModel.Data  = voedsels.Select(v => MapToVoedselDto(v)).ToList();
+            }
+                catch (Exception ex)
+            {
+                resultDataModel.Errors.Add($"Er deed zich een onverwachte fout voor {ex.Message}.");
+                return resultDataModel;
 
-            return result;
+            }
+            if (resultDataModel.Data == null)
+            {
+                resultDataModel.Errors.Add($"Geen enkele ingrediënt gevonden.");
+                return resultDataModel;
+            }           
+            return resultDataModel;
+
         }
 
         public async Task<ResultDataModel<VoedselVoorraadDto>> GetVoorraadByIdAsync(int id)

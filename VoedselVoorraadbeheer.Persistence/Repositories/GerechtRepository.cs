@@ -15,8 +15,12 @@ public class GerechtRepository : IGerechtRepository
     {
         _context = context;
     }
-    public async Task<IEnumerable<GerechtDto>> GetAllGerechtenAsync()
+    public async Task<ResultDataModel<IEnumerable<GerechtDto>>> GetAllGerechtenAsync()
     {
+        var resultModel = new ResultDataModel<IEnumerable<GerechtDto>>();
+
+        try
+        {
         var gerechten = await _context.Gerechten
             .Include(g => g.GerechtIngredienten)
              .ThenInclude(gi => gi.VoedselItem)
@@ -48,11 +52,23 @@ public class GerechtRepository : IGerechtRepository
                 }).ToList()
             }) 
             .ToListAsync();
-            return gerechten;
+            resultModel.Data =  gerechten;
+        }
+        catch (Exception ex)
+        {
+            resultModel.Errors.Add($"Er deed zich een onverwachte fout voor: {ex.Message}.");
+            return resultModel; 
+        }
+        
+        return resultModel;
+
     }
 
-    public async Task<GerechtDto> GetGerechtByIdAsync(int id)
+    public async Task<ResultDataModel<GerechtDto>> GetGerechtByIdAsync(int id)
     {
+        var resultModel = new ResultDataModel<GerechtDto>();
+        try
+        {
         var gerecht =  await _context.Gerechten
         .Include(g => g.GerechtIngredienten)
         .ThenInclude(gi => gi.VoedselItem)
@@ -84,9 +100,19 @@ public class GerechtRepository : IGerechtRepository
                 }).ToList()
             })
         .FirstOrDefaultAsync(g => g.Id == id);
-
-        return gerecht;
-
+        resultModel.Data = gerecht;
+        }
+        catch (Exception ex)
+        {
+            resultModel.Errors.Add($"Er deed zich een onverwachte fout voor: {ex.Message}.");
+            return resultModel; 
+        }
+        if (resultModel.Data == null)
+        {
+            resultModel.Errors.Add($"Het gerecht met Id {id} is niet gevonden.");
+            return resultModel; 
+       }
+        return resultModel;
     }
 
     public async Task<ResultDataModel<Gerecht>> AddGerechtAsync(Gerecht gerecht)

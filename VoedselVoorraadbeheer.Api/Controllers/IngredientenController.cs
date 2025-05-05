@@ -22,6 +22,10 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         public async Task<ActionResult<IEnumerable<GerechtIngredient>>> GetAll()
         {
             var ingredienten = await _ingredientenRepository.GetAllIngrediëntenAsync();
+            if (!ingredienten.Success)
+            {
+                return NotFound(ingredienten.Errors);
+            }
             return Ok(ingredienten.Data);
         }
 
@@ -32,7 +36,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             var ingrediënt = await _ingredientenRepository.GetIngrediëntByIdAsync(id);
             if (!ingrediënt.Success)
             {
-                return NotFound();
+                return NotFound(ingrediënt.Errors);
             }
             return Ok(ingrediënt.Data);
         }

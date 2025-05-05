@@ -21,20 +21,24 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         public async Task<ActionResult<IEnumerable<VoedselItem>>> Get()
         {
             var voedselitems = await _voedselItemRepository.GetAllAsync();
-            return Ok(voedselitems);
+            if (!voedselitems.Success)
+            {
+                return NotFound(voedselitems.Errors);
+            }
+            return Ok(voedselitems.Data);
         }
 
 
         [HttpGet("{id}")]
         public async Task<ActionResult<VoedselItem>> GetByIdAsync(int id)
         {
-            var voedselItem = await _voedselItemRepository.GetByIdAsync(id);
-            if (voedselItem == null)
+            var voedselItems = await _voedselItemRepository.GetByIdAsync(id);
+            if (!voedselItems.Success)
             {
-                return NotFound(new { Message = $"VoedselItem with ID {id} not found." });
+                return NotFound(new { Message = voedselItems.Errors });
             }
 
-            return Ok(voedselItem);
+            return Ok(voedselItems.Data);
         }
         
         [HttpGet("{id}/voedselgroep")]

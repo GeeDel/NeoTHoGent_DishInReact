@@ -23,7 +23,7 @@ public class GerechtIngredientRepository : IGerechtIngredientRepository
 
             try
             {
-                var ingredienten = await _context.GerechtIngredienten
+                resultDataModel.Data = await _context.GerechtIngredienten
                     .Include(gi => gi.Gerecht)
                     .Include(gi => gi.VoedselItem)
                     .ThenInclude(gi => gi.VoedselVoorraad)
@@ -60,8 +60,6 @@ public class GerechtIngredientRepository : IGerechtIngredientRepository
                         }
                     })
                     .ToListAsync();
-                    resultDataModel.Data = ingredienten;
-                    return resultDataModel;      
             }
             catch (Exception ex)
             {
@@ -69,6 +67,12 @@ public class GerechtIngredientRepository : IGerechtIngredientRepository
                 return resultDataModel;
 
             }
+            if (resultDataModel.Data == null)
+            {
+                resultDataModel.Errors.Add($"Geen enkele ingrediënt gevonden.");
+                return resultDataModel;
+            }           
+            return resultDataModel;
 
    }
 
@@ -78,7 +82,7 @@ public class GerechtIngredientRepository : IGerechtIngredientRepository
 
             try
             {
-            var ingredient = await _context.GerechtIngredienten
+            resultDataModel.Data = await _context.GerechtIngredienten
                 .Include(gi => gi.Gerecht)
                 .Include(gi => gi.VoedselItem)
                 .ThenInclude(gi => gi.VoedselVoorraad)
@@ -115,7 +119,6 @@ public class GerechtIngredientRepository : IGerechtIngredientRepository
                     }
                 })
                 .FirstOrDefaultAsync(gi => gi.Id == id);
-                resultDataModel.Data = ingredient;
             }
             catch (Exception ex)
             {
@@ -123,6 +126,10 @@ public class GerechtIngredientRepository : IGerechtIngredientRepository
                 return resultDataModel;
 
             }
+         if (resultDataModel.Data == null){
+                resultDataModel.Errors.Add($"Ingrediënt met Id {id} is niet gevonden.");
+                return resultDataModel;
+        }           
             return resultDataModel;
         }
 
