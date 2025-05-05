@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VoedselVoorraadbeheer.Api.Models;
 using VoedselVoorraadbeheer.Persistence.Entities;
+using VoedselVoorraadbeheer.Persistence.Repositories.DTOs;
 using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
 namespace VoedselVoorraadbeheer.Api.Controllers
@@ -25,6 +26,12 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             {
                 return NotFound(voedselitems.Errors);
             }
+            var  host = Request.Host;
+            var request = Request.Scheme;
+            foreach(VoedselItemDto v in voedselitems.Data) {
+                v.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{v.FotoBestandsnaam}";
+
+            }
             return Ok(voedselitems.Data);
         }
 
@@ -32,13 +39,16 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<VoedselItem>> GetByIdAsync(int id)
         {
-            var voedselItems = await _voedselItemRepository.GetByIdAsync(id);
-            if (!voedselItems.Success)
+            var voedselItem = await _voedselItemRepository.GetByIdAsync(id);
+            if (!voedselItem.Success)
             {
-                return NotFound(new { Message = voedselItems.Errors });
+                return NotFound(new { Message = voedselItem.Errors });
             }
+            var  host = Request.Host;
+            var request = Request.Scheme;
+            voedselItem.Data.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{voedselItem.Data.FotoBestandsnaam}";
 
-            return Ok(voedselItems.Data);
+            return Ok(voedselItem.Data);
         }
         
         [HttpGet("{id}/voedselgroep")]
@@ -93,12 +103,14 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             {
                 return BadRequest(new { Message = "VoedselItem bestaat al." });
             }
+            var  host = Request.Host;
+            var request = Request.Scheme;
             var createdItem = new VoedselItemResponseModel{
                 Id =result.Data.Id,
                 VoedselItemNaam= result.Data.VoedselItemNaam,
                 VoedselItemPath = result.Data.VoedselItemPath,
                 Eenheid = result.Data.Eenheid,
-                FotoBestandsnaam = result.Data.FotoBestandsnaam,
+                FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{result.Data.FotoBestandsnaam}",
                 IsVerwijderd = result.Data.IsVerwijderd,
                 VoedselgroepId = result.Data.VoedselgroepId
             };
@@ -129,6 +141,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
             if (resultUpdate.Success)
             {
+
                 return Ok($"Item {resultUpdate.Data.Id} - {resultUpdate.Data.VoedselItemNaam} is aangepast");
             }
             return BadRequest(resultUpdate.Errors);

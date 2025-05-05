@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VoedselVoorraadbeheer.Api.Models;
+using VoedselVoorraadbeheer.Api.Services;
 using VoedselVoorraadbeheer.Persistence.Entities;
 using VoedselVoorraadbeheer.Persistence.Repositories.DTOs;
 using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
@@ -12,23 +13,36 @@ namespace VoedselVoorraadbeheer.Api.Controllers
     public class GerechtenController : ControllerBase
     {
         private readonly IGerechtRepository _gerechtenRepository;
-        private readonly IGerechtIngredientRepository _ingredientRepository;
+        private readonly IFileService _fileService;
 
-        public GerechtenController(IGerechtRepository gerechtenRepository, IGerechtIngredientRepository ingredientRepository)
+
+
+        public GerechtenController(IGerechtRepository gerechtenRepository, IGerechtIngredientRepository ingredientRepository,
+            IFileService fileService)
         {
             _gerechtenRepository = gerechtenRepository;
-            _ingredientRepository = ingredientRepository;
+            _fileService = fileService;
         }
 
         // GET: api/gerechten
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Gerecht>>> GetAllGerechten()
         {
+
+
             var gerechten = await _gerechtenRepository.GetAllGerechtenAsync();
 
             if (!gerechten.Success)
             {
                 return NotFound(gerechten.Errors);
+            }
+            var  host = Request.Host;
+            var request = Request.Scheme;
+           foreach(GerechtDto g in gerechten.Data) {
+            g.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{g.FotoBestandsnaam}";
+                foreach(GerechtIngredientDto  gi in g.GerechtIngredienten){
+                    gi.VoedselItem.FotoBestandsnaam =  $"{request}://{host}/Afbeeldingen/{gi.VoedselItem.FotoBestandsnaam}";
+                }
             }
             return Ok(gerechten.Data);
         }
@@ -43,59 +57,137 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             {
                 return NotFound(gerecht.Errors);
             }
-
+            var  host = Request.Host;
+            var request = Request.Scheme;
+            gerecht.Data.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{gerecht.Data.FotoBestandsnaam}";
             return Ok(gerecht.Data);
         }
 
         // POST: api/gerechten
         [HttpPost]
-        public async Task<ActionResult<Gerecht>> AddGerecht([FromBody] GerechtMultipartRequestModel gerecht)
+        public async Task<ActionResult<Gerecht>> AddGerecht([FromForm] GerechtMultipartRequestModel mpGerecht)
         {
-            if (gerecht == null)
+            if (mpGerecht == null)
             {
                 return BadRequest("Geen input");
             }
+            // chech for files
+            bool correctFile =  mpGerecht == null || mpGerecht.filesToUpload.Count() == 0 || mpGerecht.filesToUpload.Count() > 1  || !mpGerecht.filesToUpload.Any(f => f.ContentType.Contains("image/"));
+            if (mpGerecht.filesToUpload.Count() == 0 || mpGerecht.filesToUpload.Count() > 1)
+            {
+                BadRequest ("Je moet juist één afbeelding kiezen.");
+            }
 
+            var  host = Request.Host;
+            var request = Request.Scheme;
             Gerecht nieuw = new Gerecht{
-                GerechtNaam = gerecht.GerechtNaam,
-                GerechtPath = gerecht.GerechtPath,
-                IsVerwijderd = gerecht.IsVerwijderd,
-                FotoBestandsnaam = gerecht.FotoBestandsnaam
+                GerechtNaam = mpGerecht.GerechtNaam,
+                GerechtPath = mpGerecht.GerechtPath,
+                IsVerwijderd = mpGerecht.IsVerwijderd,
+                FotoBestandsnaam =mpGerecht.FotoBestandsnaam,
             };
-            nieuw.GerechtPath = gerecht.GerechtPath?.Replace(" ", "").ToLower();
-            nieuw.GerechtNaam = gerecht.GerechtNaam.Trim();//.ToLower();
+            nieuw.GerechtPath = mpGerecht.GerechtPath?.Replace(" ", "").ToLower();
+            nieuw.GerechtNaam = mpGerecht.GerechtNaam.Trim();//.ToLower();
+            // the files - here just one
+            ResultDataModel<string> resultImage = new ResultDataModel<string>();
+            const string AcceptedContetenttype = "image/";
+
+            foreach (IFormFile file in mpGerecht.filesToUpload)
+            {
+                string fileContenttype = file.ContentType.Substring(0, 6);
+                if (!String.IsNullOrEmpty(fileContenttype) && AcceptedContetenttype.Contains(fileContenttype))
+                {
+                    resultImage = await _fileService.AddOrUpdateImageAsync(file, file.FileName);
+                    if (!resultImage.Success)
+                    {
+                        resultImage.Errors.Add($"Fout bij het wegschrijven van de afbeelding {nieuw.FotoBestandsnaam}.");
+                    }
+                    else
+                    {                
+                            nieuw.FotoBestandsnaam = resultImage.Data;
+                    }
+
+                }
+                else
+                {
+                    resultImage.Errors.Add($"Het type bestand {file.FileName} wordt niet aanvaard.");
+                }
+                if(resultImage.Errors.Count > 0){
+                    return BadRequest(resultImage.Errors);
+                }
+            }
 
 
             var result = await _gerechtenRepository.AddGerechtAsync(nieuw);
 
             if (!result.Success)
             {
-                return BadRequest("Gerecht bestaat al.");
+                return BadRequest(result.Errors);
             }
-
-            return CreatedAtAction(nameof(GetGerechtById), new { id = nieuw.Id }, gerecht);
+            mpGerecht.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{result.Data.FotoBestandsnaam}";
+            return CreatedAtAction(nameof(GetGerechtById), new { id = nieuw.Id }, mpGerecht);
         }
 
         // PUT: api/gerechten/{id}
         [HttpPut("{id:int}")]
-        public async Task<ActionResult<Gerecht>> UpdateGerecht(int id, [FromBody] GerechtUpdateMultipartRequestModel gerecht)
+        public async Task<ActionResult<Gerecht>> UpdateGerecht(int id, [FromForm] GerechtUpdateMultipartRequestModel mpGerecht)
         {
+            if (mpGerecht == null)
+            {
+                return BadRequest("Ongeldige aanvraag");
+            }
+            // chech for files
+            bool correctFile =  mpGerecht.filesToUpload.Count() == 0 || mpGerecht.filesToUpload.Count() > 1  || !mpGerecht.filesToUpload.Any(f => f.ContentType.Contains("image/"));
+            if (mpGerecht.filesToUpload.Count() == 0 || mpGerecht.filesToUpload.Count() > 1)
+            {
+                BadRequest ("Je moet juist één afbeelding kiezen.");
+            }
+
             var gezochtGerecht = await _gerechtenRepository.GetGerechtByIdAsync(id);
             if (gezochtGerecht == null)
             {
                 return BadRequest("Geen gerecht met Id {id}");
             }
+
              Gerecht wijzig = new Gerecht{
                 Id = id,
-                GerechtNaam = gerecht.GerechtNaam,
-                GerechtPath = gerecht.GerechtPath,
-                IsVerwijderd = gerecht.IsVerwijderd
+                GerechtNaam = mpGerecht.GerechtNaam,
+                GerechtPath = mpGerecht.GerechtPath,
+                IsVerwijderd = mpGerecht.IsVerwijderd
             };
-            wijzig.GerechtPath = gerecht.GerechtPath?.Replace(" ", "").ToLower();
-            wijzig.GerechtNaam = gerecht.GerechtNaam.Trim();//.ToLower();
+            wijzig.GerechtPath = mpGerecht.GerechtPath?.Replace(" ", "").ToLower();
+            wijzig.GerechtNaam = mpGerecht.GerechtNaam.Trim();//.ToLower();
+            // the files - here just one
+            ResultDataModel<string> resultImage = new ResultDataModel<string>();
+            const string AcceptedContetenttype = "image/";
+
+            foreach (IFormFile file in mpGerecht.filesToUpload)
+            {
+                string fileContenttype = file.ContentType.Substring(0, 6);
+                if (!String.IsNullOrEmpty(fileContenttype) && AcceptedContetenttype.Contains(fileContenttype))
+                {
+                    resultImage = await _fileService.AddOrUpdateImageAsync(file, file.FileName);
+                    if (!resultImage.Success)
+                    {
+                        resultImage.Errors.Add($"Fout bij het wegschrijven van de afbeelding {wijzig.FotoBestandsnaam}.");
+                    }
+                    else
+                    {                
+                            mpGerecht.FotoBestandsnaam = resultImage.Data;
+                    }
+
+                }
+                else
+                {
+                    resultImage.Errors.Add($"Het type bestand {file.FileName} wordt niet aanvaard.");
+                }
+                if(resultImage.Errors.Count > 0){
+                    return BadRequest(resultImage.Errors);
+                }
+            }
 
             var resultUpdate = await _gerechtenRepository.UpdateGerechtAsync(id, wijzig);
-          if (resultUpdate.Success)
+             if (resultUpdate.Success)
             {
                 return Ok($"Groep {resultUpdate.Data.Id} - {resultUpdate.Data.GerechtNaam} is aangepast");
             }

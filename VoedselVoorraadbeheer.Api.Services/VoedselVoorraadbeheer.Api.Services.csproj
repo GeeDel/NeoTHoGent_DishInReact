@@ -11,4 +11,9 @@
     <ProjectReference Include="../VoedselVoorraadbeheer.Persistence/VoedselVoorraadbeheer.Persistence.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.4" />
+  </ItemGroup>
+
 </Project>
