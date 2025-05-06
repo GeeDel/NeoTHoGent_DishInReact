@@ -9,5 +9,5 @@ public interface IFileService
 {
     Task<ResultDataModel<string>> AddOrUpdateImageAsync
            (IFormFile image, string filename);
-    public bool Delete(string fileName);
+    ResultDataModel<bool> Delete(string fileName);
 }

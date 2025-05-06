@@ -206,7 +206,6 @@ public class GerechtRepository : IGerechtRepository
         try
         {
             await _context.SaveChangesAsync();
-
         }
         catch (Exception ex)
         {

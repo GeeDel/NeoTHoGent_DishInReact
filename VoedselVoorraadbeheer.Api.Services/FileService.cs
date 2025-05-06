@@ -53,8 +53,9 @@ public class FileService : IFileService
             }
         }
 
-        public bool Delete(string fileName)
+        public ResultDataModel<bool> Delete(string fileName)
         {
+            ResultDataModel<bool> resultDelete = new();
             string pathToImage = Path.Combine(_hostEnvironment.ContentRootPath, "wwwroot",
                       "Afbeeldingen", fileName);
             try
@@ -64,8 +65,10 @@ public class FileService : IFileService
             catch (FileNotFoundException fileNotFoundException)
             {
                 Console.WriteLine(fileNotFoundException.Message);
-                return false;
+                resultDelete.Errors.Add($"{fileName} niet gevonden: kan niet verwijderen");
+                return resultDelete;
             }
-            return true;
+            resultDelete.Data = true;
+            return resultDelete;
         }
 }
