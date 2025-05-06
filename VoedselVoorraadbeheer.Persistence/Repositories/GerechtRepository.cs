@@ -145,19 +145,20 @@ public class GerechtRepository : IGerechtRepository
     {
         var resultModel = new ResultDataModel<Gerecht>();
 
-        var existing = _context.Gerechten.FirstOrDefault(g => g.Id == id);
-        if (!resultModel.Success)
+        resultModel.Data = await _context.Gerechten.FirstOrDefaultAsync(g => g.Id == id);
+        if (resultModel.Data == null)
         {
             resultModel.Errors.Add($"Het gerecht met Id {id} is niet gevonden");
             return resultModel;
         }
 
 
-        existing.GerechtNaam = gerecht.GerechtNaam;
-        existing.GerechtPath = gerecht.GerechtPath;
-        existing.FotoBestandsnaam = gerecht.FotoBestandsnaam ?? existing.FotoBestandsnaam;
-        existing.IsVerwijderd = gerecht.IsVerwijderd;
-        existing.GerechtIngredienten = gerecht.GerechtIngredienten
+        resultModel.Data.GerechtNaam = gerecht.GerechtNaam;
+        resultModel.Data.GerechtPath = gerecht.GerechtPath;
+        resultModel.Data.FotoBestandsnaam = gerecht.FotoBestandsnaam ?? resultModel.Data.FotoBestandsnaam;
+        resultModel.Data.IsVerwijderd = gerecht.IsVerwijderd;
+        /*
+        resultModel.Data.GerechtIngredienten = gerecht.GerechtIngredienten
                 .Select(gi => new GerechtIngredient{
                     Id = gi.Id,
                     Hoeveelheid = gi.Hoeveelheid,
@@ -165,6 +166,7 @@ public class GerechtRepository : IGerechtRepository
                     IsVerwijderd = gi.IsVerwijderd
                 })
                 .ToList();
+        */
         
         try
         {
@@ -176,7 +178,6 @@ public class GerechtRepository : IGerechtRepository
             return resultModel;
 
         }           
-        resultModel = new ResultDataModel<Gerecht> { Data = existing };
         return resultModel;
     }
 
@@ -205,7 +206,6 @@ public class GerechtRepository : IGerechtRepository
         try
         {
             await _context.SaveChangesAsync();
-
         }
         catch (Exception ex)
         {

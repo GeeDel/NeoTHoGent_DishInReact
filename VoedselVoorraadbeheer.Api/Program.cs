@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using VoedselVoorraadbeheer.Api.Services;
 using VoedselVoorraadbeheer.Persistence.Data;
 using VoedselVoorraadbeheer.Persistence.Data.Seeding;
 using VoedselVoorraadbeheer.Persistence.Repositories;
@@ -22,6 +23,7 @@ builder.Services.AddScoped<IVoedselVoorraadRepository, VoedselVoorraadRepository
 builder.Services.AddScoped<IVoedselItemRepository, VoedselItemRepository>();
 builder.Services.AddScoped<IVoedselgroepRepository, VoedselgroepRepository>();
 builder.Services.AddScoped<IGerechtIngredientRepository, GerechtIngredientRepository>();
+builder.Services.AddScoped<IFileService, FileService>();
 //
 var app = builder.Build();
 //

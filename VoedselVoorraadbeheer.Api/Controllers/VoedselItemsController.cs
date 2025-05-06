@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VoedselVoorraadbeheer.Api.Models;
+using VoedselVoorraadbeheer.Api.Services;
 using VoedselVoorraadbeheer.Persistence.Entities;
+using VoedselVoorraadbeheer.Persistence.Repositories.DTOs;
 using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
 namespace VoedselVoorraadbeheer.Api.Controllers
@@ -11,10 +13,13 @@ namespace VoedselVoorraadbeheer.Api.Controllers
     public class VoedselItemsController : ControllerBase
     {
         private readonly IVoedselItemRepository _voedselItemRepository;
+        private readonly IFileService _fileService;
 
-        public VoedselItemsController(IVoedselItemRepository repo)
+
+        public VoedselItemsController(IVoedselItemRepository repo, IFileService fileService)
         {
             _voedselItemRepository = repo;
+            _fileService = fileService;
         }
 
         [HttpGet]
@@ -25,6 +30,12 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             {
                 return NotFound(voedselitems.Errors);
             }
+            var  host = Request.Host;
+            var request = Request.Scheme;
+            foreach(VoedselItemDto v in voedselitems.Data) {
+                v.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{v.FotoBestandsnaam}";
+
+            }
             return Ok(voedselitems.Data);
         }
 
@@ -32,13 +43,16 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<VoedselItem>> GetByIdAsync(int id)
         {
-            var voedselItems = await _voedselItemRepository.GetByIdAsync(id);
-            if (!voedselItems.Success)
+            var voedselItem = await _voedselItemRepository.GetByIdAsync(id);
+            if (!voedselItem.Success)
             {
-                return NotFound(new { Message = voedselItems.Errors });
+                return NotFound(new { Message = voedselItem.Errors });
             }
+            var  host = Request.Host;
+            var request = Request.Scheme;
+            voedselItem.Data.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{voedselItem.Data.FotoBestandsnaam}";
 
-            return Ok(voedselItems.Data);
+            return Ok(voedselItem.Data);
         }
         
         [HttpGet("{id}/voedselgroep")]
@@ -52,53 +66,109 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var voedselItem = await _voedselItemRepository.GetByIdAsync(id);
-            if (voedselItem == null)
+            var voedselItemResult = await _voedselItemRepository.GetByIdAsync(id);
+            if (!voedselItemResult.Success)
             {
                 return NotFound(new { Message = $"VoedselItem met ID {id} niet gevonden." });
             }
-            var itemTeWissen = await _voedselItemRepository.DeleteVoedselItem(id);
-            return Ok($"Item verwijderd: {id} - {itemTeWissen.Data.VoedselItemNaam}"); 
+
+            var deleteResult = await _voedselItemRepository.DeleteVoedselItem(id);
+
+            if (!deleteResult.Success){
+                return BadRequest(deleteResult.Errors);
+            }
+            var deleteBericht = $"Gerecht verwijderd: {id} - {voedselItemResult.Data.VoedselItemNaam}";
+
+            if (voedselItemResult.Data.FotoBestandsnaam != null)
+            {
+               _fileService.Delete(voedselItemResult.Data.FotoBestandsnaam);
+            }
+            else
+            {
+               deleteBericht +=  " MAAR er is geen foto gevonden.";
+            }
+            return Ok(deleteBericht); 
 
  
         }
 
         [HttpPost]
-        public async Task<ActionResult<VoedselItemResponseModel>> AddVoedselItemAsync([FromBody] VoedselItemMultipartRequestModel voedselItem)
+        public async Task<ActionResult<VoedselItemResponseModel>> AddVoedselItemAsync([FromBody] VoedselItemMultipartRequestModel mpVoedselItem)
         {
             
-            if (voedselItem == null)
+            if (mpVoedselItem == null)
             {
                 return BadRequest(new { Message = "Ongeldige invoer." });
             }
 
+            // chech for files
+            bool foutBestand =  mpVoedselItem.filesToUpload == null 
+                        || mpVoedselItem.filesToUpload.Count() == 0 || mpVoedselItem.filesToUpload.Count() > 1 
+                        || !mpVoedselItem.filesToUpload.Any(f => f.ContentType.Contains("image/"));
+            if (foutBestand)
+            {
+                return BadRequest ("Je moet juist één fotobestand meegeven (jpeg/png/gif/svg/ ...).");
+            }
 
+            var  host = Request.Host;
+            var request = Request.Scheme;
             
-            var existingVoedselgroep = await _voedselItemRepository.GetByIdAsync(voedselItem.VoedselgroepId);
+            var existingVoedselgroep = await _voedselItemRepository.GetByIdAsync(mpVoedselItem.VoedselgroepId);
             if (existingVoedselgroep == null)
             {
                 return BadRequest(new { Message = "Ongeldige voedselgroep (Id: {voedselItem.VoedselgroepId})." });
             }
 
             VoedselItem nieuwItem = new VoedselItem{
-                VoedselItemNaam= voedselItem.VoedselItemNaam,
-                VoedselItemPath = voedselItem.VoedselItemPath,
-                Eenheid = voedselItem.Eenheid,
-                FotoBestandsnaam = voedselItem.FotoBestandsnaam,
-                IsVerwijderd = voedselItem.IsVerwijderd,
-                VoedselgroepId = voedselItem.VoedselgroepId
+                VoedselItemNaam= mpVoedselItem.VoedselItemNaam,
+                VoedselItemPath = mpVoedselItem.VoedselItemPath,
+                Eenheid = mpVoedselItem.Eenheid,
+                FotoBestandsnaam = mpVoedselItem.FotoBestandsnaam,
+                IsVerwijderd = mpVoedselItem.IsVerwijderd,
+                VoedselgroepId = mpVoedselItem.VoedselgroepId
             };
+
+            // the files - here only the first of the list
+            ResultDataModel<string> resultImage = new ResultDataModel<string>();
+            const string AcceptedContetenttype = "image/";
+
+            foreach (IFormFile file in mpVoedselItem.filesToUpload)
+            {
+                string fileContenttype = file.ContentType.Substring(0, 6);
+                if (!String.IsNullOrEmpty(fileContenttype) && AcceptedContetenttype.Contains(fileContenttype))
+                {
+                    resultImage = await _fileService.AddOrUpdateImageAsync(file, file.FileName);
+                    if (!resultImage.Success)
+                    {
+                        resultImage.Errors.Add($"Fout bij het wegschrijven van de afbeelding {nieuwItem.FotoBestandsnaam}.");
+                    }
+                    else
+                    {                
+                            nieuwItem.FotoBestandsnaam = resultImage.Data;
+                    }
+
+                }
+                else
+                {
+                    resultImage.Errors.Add($"Het type bestand {file.FileName} wordt niet aanvaard.");
+                }
+                if(resultImage.Errors.Count > 0){
+                    return BadRequest(resultImage.Errors);
+                }
+            }
+
             var result = await _voedselItemRepository.AddVoedselItemAsync(nieuwItem);
             if (!result.Success)
             {
-                return BadRequest(new { Message = "VoedselItem bestaat al." });
+                return BadRequest(result.Errors);
             }
+
             var createdItem = new VoedselItemResponseModel{
                 Id =result.Data.Id,
                 VoedselItemNaam= result.Data.VoedselItemNaam,
                 VoedselItemPath = result.Data.VoedselItemPath,
                 Eenheid = result.Data.Eenheid,
-                FotoBestandsnaam = result.Data.FotoBestandsnaam,
+                FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{result.Data.FotoBestandsnaam}",
                 IsVerwijderd = result.Data.IsVerwijderd,
                 VoedselgroepId = result.Data.VoedselgroepId
             };
@@ -107,8 +177,24 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult> UpdateVoedselItemAsync(int id, [FromBody] VoedselItemMultipartRequestModel voedselItem)
+        public async Task<ActionResult> UpdateVoedselItemAsync(int id, [FromBody] VoedselItemMultipartRequestModel mpVoedselItem)
         {
+            if (mpVoedselItem == null)
+            {
+                return BadRequest(new { Message = "Ongeldige invoer." });
+            }
+
+            // chech for files
+            bool foutBestand =  mpVoedselItem.filesToUpload == null || mpVoedselItem.filesToUpload.Count() == 0 || mpVoedselItem.filesToUpload.Count() > 1 
+                         || !mpVoedselItem.filesToUpload.Any(f => f.ContentType.Contains("image/"));
+            if (foutBestand)
+            {
+                return BadRequest ("Je moet juist één fotobestand meegeven (jpeg/png/gif/svg/ ...).");
+            }
+
+            var  host = Request.Host;
+            var request = Request.Scheme;
+            
             var resultSearch = await _voedselItemRepository.GetByIdAsync(id);
             if (!resultSearch.Success)
             {
@@ -117,18 +203,54 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
             VoedselItem wijzigItem = new VoedselItem{
                 Id = id,
-                VoedselItemNaam= voedselItem.VoedselItemNaam,
-                VoedselItemPath = voedselItem.VoedselItemPath,
-                Eenheid = voedselItem.Eenheid,
-                FotoBestandsnaam = voedselItem.FotoBestandsnaam,
-                IsVerwijderd = voedselItem.IsVerwijderd,
-                VoedselgroepId = voedselItem.VoedselgroepId
+                VoedselItemNaam= mpVoedselItem.VoedselItemNaam,
+                VoedselItemPath = mpVoedselItem.VoedselItemPath,
+                Eenheid = mpVoedselItem.Eenheid,
+                FotoBestandsnaam = mpVoedselItem.FotoBestandsnaam,
+                IsVerwijderd = mpVoedselItem.IsVerwijderd,
+                VoedselgroepId = mpVoedselItem.VoedselgroepId
             };
+            string vorigeFotoBestandsnaam = mpVoedselItem.FotoBestandsnaam;
+
+            // the files - here only the first of the list
+            ResultDataModel<string> resultImage = new ResultDataModel<string>();
+            const string AcceptedContetenttype = "image/";
+
+            foreach (IFormFile file in mpVoedselItem.filesToUpload)
+            {
+                string fileContenttype = file.ContentType.Substring(0, 6);
+                if (!String.IsNullOrEmpty(fileContenttype) && AcceptedContetenttype.Contains(fileContenttype))
+                {
+                    resultImage = await _fileService.AddOrUpdateImageAsync(file, file.FileName);
+                    if (!resultImage.Success)
+                    {
+                        resultImage.Errors.Add($"Fout bij het wegschrijven van de afbeelding {wijzigItem.FotoBestandsnaam}.");
+                    }
+                    else
+                    {                
+                            mpVoedselItem.FotoBestandsnaam = resultImage.Data;
+                    }
+
+                }
+                else
+                {
+                    resultImage.Errors.Add($"Het type bestand {file.FileName} wordt niet aanvaard.");
+                }
+                if(resultImage.Errors.Count > 0){
+                    return BadRequest(resultImage.Errors);
+                }
+            }
 
             var resultUpdate = await _voedselItemRepository.UpdateVoedselItemAsync(id, wijzigItem);
 
             if (resultUpdate.Success)
             {
+                                var resultDelete = _fileService.Delete(vorigeFotoBestandsnaam);
+                string bericht = $"Groep {resultUpdate.Data.Id} - {resultUpdate.Data.VoedselItemNaam} is aangepast";
+                if (!resultDelete.Success){
+                    bericht +=  $" MAAR {resultDelete.Errors}";
+                }
+
                 return Ok($"Item {resultUpdate.Data.Id} - {resultUpdate.Data.VoedselItemNaam} is aangepast");
             }
             return BadRequest(resultUpdate.Errors);

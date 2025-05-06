@@ -5,11 +5,12 @@ using VoedselVoorraadbeheer.Persistence.Entities;
 using VoedselVoorraadbeheer.Persistence.Repositories.DTOs;
 using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 
+
 namespace VoedselVoorraadbeheer.Persistence.Repositories;
 
 public class VoedselItemRepository : IVoedselItemRepository
 {
-     private readonly VoedselVoorraadbeheerContext _context;
+        private readonly VoedselVoorraadbeheerContext _context;
 
         public VoedselItemRepository(VoedselVoorraadbeheerContext context)
         {
