@@ -9,3 +9,6 @@ VoedselVoorraadbeheer.Api.Services/obj
 VoedselVoorraadbeheer.Persistence/bin
 VoedselVoorraadbeheer.Persistence/obj
 VoedselVoorraadbeheer.Persistence/Migrations
+ResreveIt.IdentityServer/bin
+ResreveIt.IdentityServer/obj
+MyDish.Client.Mvc/node_modules
