@@ -1,0 +1,99 @@
+/* Sidebar styles */
+.sidebar {
+    width: 250px;
+    transition: width 0.3s, transform 0.3s; /* Smooth transitions for width and position */
+    background-color: white;
+    border-right: 1px solid #ddd;
+    height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    position: fixed; /* Sidebar remains fixed for overlap effect */
+    z-index: 1000; /* Ensure sidebar is on top of dashboard */
+    transform: translateX(0); /* Default position: visible */
+}
+
+.collapsed {
+    width: 70px;
+}
+
+.sidebar.hidden {
+    transform: translateX(-100%); /* Slide sidebar offscreen on small devices */
+}
+
+.expanded {
+    width: 250px;
+}
+
+/* Sidebar toggle button */
+.menu-toggle {
+    padding: 10px;
+    cursor: pointer;
+    text-align: center;
+    background-color: #e9ecef;
+    border-bottom: 1px solid #ddd;
+    font-family: 'Poppins', sans-serif;
+}
+
+
+.menu-list {
+    list-style: none;
+    padding: 10px 10px 10px 10px;
+    margin: 0;
+}
+
+.menu-item {
+    padding: 15px; /* Base padding for the menu item */
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    border-radius: 10px; /* Slight border-radius for normal state */
+    transition: background-color 0.3s, font-weight 0.3s; /* Smooth transition for hover/active states */
+}
+
+/* Hover effect on menu item */
+.menu-item:hover {
+    border-radius: 10px;       /* Maintain rounded edges */
+    font-weight: bold;         /* Emphasize text on hover */
+    padding: inherit;          /* Inherit padding for uniform look */
+}
+
+.menu-item {
+    padding: inherit;
+}
+/* Styling for the links */
+.menu-link {
+    padding: inherit;          /* Inherit padding from the parent `.menu-item` */
+    color: inherit;            /* Inherit font color */
+    text-decoration: none;     /* Remove underline */
+    display: flex;             /* Ensure the link stretches to match parent alignment */
+    align-items: center;       /* Center content within the link */
+    flex-grow: 1;              /* Allow the link to grow to fill the `.menu-item` */
+}
+
+/* Active state for links */
+.menu-link.active {
+    background-color: #FFBD58; /* Match hover color for active state */
+    border-radius: 10px;       /* Rounded edges for active link */
+    font-weight: bold;         /* Emphasize active text */
+    padding: inherit;          /* Maintain consistency with parent padding */
+}
+
+
+/* Menu item text (for when expanded) */
+.menu-text {
+    margin-left: 10px;
+    font-family: 'Poppins', sans-serif;
+}
+
+.logo-container {
+    display: flex;
+    justify-content: center;  /* Center horizontally */
+    align-items: center;      /* Center vertically */
+    height: 100px;            /* Set a height if necessary */
+    width: 100%;              /* Ensure the container takes the full width */
+}
+
+.logo {
+    max-width: 80%;  /* Adjust size of the logo */
+    height: auto;    /* Keep the aspect ratio */
+}

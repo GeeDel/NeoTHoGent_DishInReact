@@ -1,0 +1,29 @@
+button {
+    background-color: white;
+    font-family: 'Poppins', sans-serif;
+    border: 1px solid #555;
+    border-width: 2px;
+    border-radius: 12px;
+    padding: 10px 12px; 
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #FFBD58; 
+}
+.add-button {
+    background-color: #FFBD58 !important; /* Use !important to override any other styles */
+}
+
+.add-button:hover {
+    font-weight: bold;
+}
+
+
+/*TO DO: Active effect */
+button:focus {
+    outline: none;
+    background-color: #FFBD58; 
+}

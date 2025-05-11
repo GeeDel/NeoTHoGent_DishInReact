@@ -1,0 +1,48 @@
+/* src/components/FoodContainer.css */
+
+/* Styling for the food container */
+.food-container {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    width: 200px;
+    padding: 20px;
+    text-align: left;
+    transition: transform 0.3s;
+}
+
+.food-img {
+    width: 100%;
+    height: auto;
+    border-radius: 15px;
+}
+
+/* Hover effect for food container */
+.food-container:hover {
+    transform: scale(1.05);
+    background-color: #FFBD58;
+}
+
+/* Food container text */
+.food-container h4 {
+    font-size: 20px;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.food-container p {
+    font-size: 14px;
+    color: #666;
+    line-height: 5px;
+    padding: 3px;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* Optionally, you can add a custom style for hover effect */
+a:hover {
+    text-decoration: none; /* Prevent underline on hover */
+    color: #000; /* Change the color if you want */
+}
