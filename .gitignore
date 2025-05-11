@@ -12,3 +12,4 @@ VoedselVoorraadbeheer.Persistence/Migrations
 ResreveIt.IdentityServer/bin
 ResreveIt.IdentityServer/obj
 MyDish.Client.Mvc/node_modules
+node_modules

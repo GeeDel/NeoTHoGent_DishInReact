@@ -1,35 +1,49 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import './App.css';
+import Sidebar from './components/Sidebar';
+import { HashRouter, Routes, Route } from 'react-router-dom';  // Only import Routes and Route here
+import MainDashboard from './Pages/MainDashboard.jsx';
+import FoodItemsPage from "./Pages/FoodItemsPage.jsx";
+import DishesPage from "./Pages/DishesPage.jsx";
+import ExpiredPage from "./Pages/ExpiredPage.jsx";
+import FoodDetailsPage from "./Pages/FoodDetailsPage.jsx";
+import ProductsPage from './Pages/ProductsPage.jsx';
+import DishDetailsPage from "./Pages/DishDetailsPage.jsx";
+//
+/*import '@fontsource/roboto/300.css';
+import '@fontsource/roboto/400.css';
+import '@fontsource/roboto/500.css';
+import '@fontsource/roboto/700.css';
+*/
 
-function App() {
-  const [count, setCount] = useState(0)
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+const App = () => {
+    return (
+        <div className="App">
+          <Sidebar> Je bent er </Sidebar>
+            <div className="main-content">
 
-export default App
+        <HashRouter>
+            <Routes>
+                    <Route path="/" element={<DishesPage />} />   // origeel MainDashboard
+                    <Route path="/food-items" element={<FoodItemsPage />} />
+                    <Route path="/food-detail/:foodId" element={<FoodDetailsPage />} />   Update route param 
+                    <Route path="/dishes" element={< MainDashboard/>} />  TODO: add Dishdetail page   origineel DishesPage
+                    <Route path="/dish/:dishId" element={<DishDetailsPage />} />   TODO: add Dishdetail page 
+                    <Route path="/expired" element={<ExpiredPage />} />
+                    <Route path="/products" element={<ProductsPage />} />
+            </Routes>
+        </HashRouter>         
+            </div>
+        </div>
+    );
+};
+
+export default App;
+
+
+
+{/*
+<HashRouter>
+                    commentarieer <Route path="/account" element={<AccountPage />} /> 
+ </HashRouter>  
+*/}

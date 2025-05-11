@@ -15,6 +15,17 @@ builder.Services.AddDbContext<VoedselVoorraadbeheerContext>(options =>
                 .EnableSensitiveDataLogging()
                 .EnableDetailedErrors()
     );
+// cors.policy
+builder.Services.AddCors(options =>
+    options.AddPolicy( "corsPolicy", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+        .AllowAnyMethod()
+        .AllowAnyHeader()
+        .AllowCredentials();
+    })
+
+);
 //
 builder.Services.AddControllers();
 //
@@ -26,6 +37,8 @@ builder.Services.AddScoped<IGerechtIngredientRepository, GerechtIngredientReposi
 builder.Services.AddScoped<IFileService, FileService>();
 //
 var app = builder.Build();
+// 
+app.UseCors("corsPolicy");
 //
 if (app.Environment.IsDevelopment())
 {
