@@ -24,10 +24,10 @@ const App = () => {
 
         <HashRouter>
             <Routes>
-                    <Route path="/" element={<DishesPage />} />   // origeel MainDashboard
+                    <Route path="/" element={<FoodItemsPage />} />   // origeel MainDashboard
                     <Route path="/food-items" element={<FoodItemsPage />} />
                     <Route path="/food-detail/:foodId" element={<FoodDetailsPage />} />   Update route param 
-                    <Route path="/dishes" element={< MainDashboard/>} />  TODO: add Dishdetail page   origineel DishesPage
+                    <Route path="/dishes" element={<DishesPage />} />  TODO: add Dishdetail page   origineel DishesPage
                     <Route path="/dish/:dishId" element={<DishDetailsPage />} />   TODO: add Dishdetail page 
                     <Route path="/expired" element={<ExpiredPage />} />
                     <Route path="/products" element={<ProductsPage />} />

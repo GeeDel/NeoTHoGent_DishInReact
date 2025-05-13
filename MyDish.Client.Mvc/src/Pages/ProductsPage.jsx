@@ -10,7 +10,7 @@ export default function ProductsPage() {
 
   useEffect(() => {
     axiosInstance
-      .get("/products") // Check your actual endpoint
+      .get("/VoedselVoorraad") // Check your actual endpoint
       .then((response) => {
         setProductData(response.data); // Directly use response.data
         setLoading(false);
@@ -32,19 +32,24 @@ export default function ProductsPage() {
 
   return (
     <div className="dashboard">
-      <Heading subheading="Available Products" />
+      <Heading subheading="Producten in stock" />
       <div className="food-containers">
         {productData.length > 0 ? (
           productData.map((item) => (
             <FoodContainer
               key={item.id}
-              foodName={item.name}
-              expiryDate={item.expiryDate}
-              image={item.photoLink}
+              foodName={item.voedselNaam}
+              foodId={item.voedselId}
+              expiryDate={item.houdbaarheidsdatum}
+              stockDate = {item.datumInVoorraad}
+              quantity={item.hoeveelheid}
+              measure={item.voedselEenheid}
+              category= {item.voedselgroepNaam}
+              //image={item.photoLink}
             />
           ))
         ) : (
-          <p>No products available.</p>
+          <p>Geen producten bescikbaar.</p>
         )}
       </div>
     </div>

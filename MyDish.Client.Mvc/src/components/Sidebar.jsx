@@ -1,5 +1,6 @@
 import { FiMenu, FiLogOut, FiBox } from 'react-icons/fi';
 import { BiDish } from "react-icons/bi";
+import { MdFoodBank } from "react-icons/md";
 import { FaRegCalendarTimes } from "react-icons/fa";
 import './Sidebar.css';
 import logo from "../assets/logo.png";
@@ -12,10 +13,11 @@ function Sidebar() {
     const [autoCollapse, setAutoCollapse] = useState(false);
 
    const menuItems = [
-        { icon: <FiBox />, text: 'Dashboard', path: '/' },
+        { icon: <FiBox />, text: 'Dashboard', path: '/' },  // originally text: 'Dashboard'
         { icon: <LuLeaf />, text: 'Food Items', path: '/food-items' },
-        { icon: <BiDish />, text: 'Dishes', path: '/dishes' },
-        { icon: <FaRegCalendarTimes />, text: 'Expired', path: '/expired' },
+        { icon: <BiDish />, text: 'Dishes', path: 'dishes' },
+        { icon: <FaRegCalendarTimes />, text: 'Vervallen', path: '/expired' },
+        { icon: <MdFoodBank />, text: 'Producten', path: '/products'},
         //{ icon: <FiLogOut />, text: 'Account', path: '/account' }
     ];
 
@@ -61,7 +63,7 @@ function Sidebar() {
                         className="menu-item"
                         onClick={triggerAutoCollapse} // Start auto-collapse timer on menu click
                     >
-                        {/*Conditionally apply the 'active' class // hiet einde commentaar
+  {/*                      //Conditionally apply the 'active' class // hiet einde commentaar
                         <NavLink
                             to={item.path}
                             className={({ isActive }) =>
@@ -71,10 +73,8 @@ function Sidebar() {
                             {item.icon}
                             {isExpanded && <span className="menu-text">{item.text}</span>}
                         </NavLink>
-                        */}
-                        {item.icon}
-                        {isExpanded && <span className="menu-text">{item.text}</span>}
-                        {item.text}
+                */}                      
+{item.icon} {item.text}
                     </li>
                 ))}
             </ul>

@@ -129,10 +129,10 @@ export default function FoodItemsPage() {
                     foodItems.map((item) => (
                         <FoodContainer
                             key={item.id}
-                            foodName={item.VoedselItemNaam}   //{item.name}
+                            foodName={item.voedselItemNaam}   //{item.name}
                           //  expiryDate={item.expirationDate}
-                            image={item.FotoBestandsnaam}  //    {item.photoLink}
-                            eenheid={item.Eenheid}
+                            image={item.fotoBestandsnaam}  //    {item.photoLink}
+                            eenheid={item.eenheid}
                            // quantity={item.quantity}
                             voedselgroepId={item.voedselgroepId}
                            // category={item.foodGroupName}
