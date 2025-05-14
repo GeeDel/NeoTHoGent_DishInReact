@@ -63,7 +63,6 @@ function Sidebar() {
                         className="menu-item"
                         onClick={triggerAutoCollapse} // Start auto-collapse timer on menu click
                     >
-  {/*                      //Conditionally apply the 'active' class // hiet einde commentaar
                         <NavLink
                             to={item.path}
                             className={({ isActive }) =>
@@ -73,8 +72,7 @@ function Sidebar() {
                             {item.icon}
                             {isExpanded && <span className="menu-text">{item.text}</span>}
                         </NavLink>
-                */}                      
-{item.icon} {item.text}
+                                 
                     </li>
                 ))}
             </ul>

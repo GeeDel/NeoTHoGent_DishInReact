@@ -18,22 +18,22 @@ import '@fontsource/roboto/700.css';
 
 const App = () => {
     return (
-        <div className="App">
-          <Sidebar> Je bent er </Sidebar>
-            <div className="main-content">
 
-        <HashRouter>
-            <Routes>
-                    <Route path="/" element={<FoodItemsPage />} />   // origeel MainDashboard
-                    <Route path="/food-items" element={<FoodItemsPage />} />
-                    <Route path="/food-detail/:foodId" element={<FoodDetailsPage />} />   Update route param 
-                    <Route path="/dishes" element={<DishesPage />} />  TODO: add Dishdetail page   origineel DishesPage
-                    <Route path="/dish/:dishId" element={<DishDetailsPage />} />   TODO: add Dishdetail page 
-                    <Route path="/expired" element={<ExpiredPage />} />
-                    <Route path="/products" element={<ProductsPage />} />
-            </Routes>
-        </HashRouter>         
-            </div>
+        <div className="App">
+
+
+                <HashRouter>
+                    <Sidebar>  </Sidebar>
+                    <div className="main-content"></div>
+                    <Routes>
+                            <Route path="/" element={<FoodItemsPage />} />   // origeel MainDashboard
+                            <Route path="/food-items" element={<FoodItemsPage />} />
+                            <Route path="/dishes" element={<DishesPage />} />  TODO: add Dishdetail page   origineel DishesPage
+                            <Route path="/expired" element={<ExpiredPage />} />
+                            <Route path="/products" element={<ProductsPage />} />
+                    </Routes>
+                </HashRouter>         
+
         </div>
     );
 };
@@ -44,6 +44,14 @@ export default App;
 
 {/*
 <HashRouter>
+
+                           <Route path="/" element={<FoodItemsPage />} />   // origeel MainDashboard
+                            <Route path="/food-items" element={<FoodItemsPage />} />
+                            <Route path="/food-detail/:foodId" element={<FoodDetailsPage />} />   Update route param 
+                            <Route path="/dishes" element={<DishesPage />} />  TODO: add Dishdetail page   origineel DishesPage
+                            <Route path="/dish/:dishId" element={<DishDetailsPage />} />   TODO: add Dishdetail page 
+                            <Route path="/expired" element={<ExpiredPage />} />
+                            <Route path="/products" element={<ProductsPage />} />
                     commentarieer <Route path="/account" element={<AccountPage />} /> 
  </HashRouter>  
 */}
