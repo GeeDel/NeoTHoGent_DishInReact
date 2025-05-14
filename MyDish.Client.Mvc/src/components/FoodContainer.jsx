@@ -2,7 +2,7 @@ import './FoodContainer.css';
 import { useNavigate } from "react-router-dom";
 
 //function FoodContainer( {foodId, foodName, expiryDate, stockDate, image, category, quantity} ) {
-    function FoodContainer( {foodId, foodName, image, expiryDate, stockDate, category, quantity, measure} ) {
+    function FoodContainer( {foodId, foodName, image, expiryDate, stockDate, category, quantity, measure, enough} ) {
 
     const navigate = useNavigate();
 
@@ -14,8 +14,7 @@ import { useNavigate } from "react-router-dom";
     const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
 
    const stockDateString = new Date(stockDate).toLocaleDateString('nl-be')
-   
-   {/*}`${stockDate.getDate()}-${stockDate.getMonth() + 1}-${stockDate.getFullYear()}`;  */}
+ //   const enough = quantity <= instock;
 
     return (
         <div
@@ -25,17 +24,20 @@ import { useNavigate } from "react-router-dom";
         >
             {image != null ? (<img className="food-img" src={image} alt={foodName} />) : null}
             <h4>{foodName}</h4>
-            <p style={{ color: daysLeft <= 0 ? 'red' : 'black' }}>{daysLeft <= 0 ? "Is vervallen" : `Vervalt over ${daysLeft} dagen`}</p>
+            { stockDate != null ? (<p style={{ color: daysLeft <= 0 ? 'red' : 'black' }}>{daysLeft <= 0 
+                        ? "Is vervallen" : `Vervalt over ${daysLeft} dagen`}</p>)
+                    : ""}
             {quantity != null ? (<p>Hoeveelheid: {quantity}   {measure != null ? (<p>{measure}</p>) : null }</p> ): null}
 
             {category != null ? (<p>Categorie: {category}</p> ) : null }
 
-            <p>Ingebracht: {stockDateString}</p>
+            {stockDate != null ? (<p>Ingebracht: {stockDateString}</p>) : "" }
+
+            <div className={enough ? ('text-green-600') : ('text-red-400') }>{(enough) ? ("Voorradig"): ("Uit stock")}</div> 
         
         </div>
     );
 
-    //maybe bij quantity : ipv g -> {unit}
 }
 
 export default FoodContainer;

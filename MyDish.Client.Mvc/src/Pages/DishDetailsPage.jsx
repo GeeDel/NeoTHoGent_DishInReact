@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import DishContainer from '../components/DishContainer.jsx';
 import axiosInstance from "../Api/api.js"; 
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import Heading from '../components/Heading.jsx'         // '../components/Heading.jsx';
 import FoodContainer from '../components/FoodContainer.jsx';
 import FunctionButton from '../components/FunctionButton.jsx';
@@ -9,8 +9,8 @@ import FunctionButton from '../components/FunctionButton.jsx';
 export default function DishDetailsPage() {
     const { dishId } = useParams();  
     const [dish, setDish] = useState(null);  
-    const [foodDetails, setFoodDetails] = useState([]);  // Food items used in the dish
-    const [foodInStock, setFoodInStock] = useState([]); // Food items in stock
+ //   const [foodDetails, setFoodDetails] = useState([]);  // Food items used in the dish
+ //   const [foodInStock, setFoodInStock] = useState([]); // Food items in stock
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -20,15 +20,15 @@ export default function DishDetailsPage() {
                 setLoading(true);  
 
                 // Fetch dish details
-                const dishResponse = await axiosInstance.get(`/Dish/${dishId}`); 
+                const dishResponse = await axiosInstance.get(`/gerechten/${dishId}`); 
                 setDish(dishResponse.data);
                 console.log("Fetched dish details:", dishResponse.data);
 
                 // Fetch food items in stock 
-                const foodInStockResponse = await axiosInstance.get(`http://localhost:7298/api/FoodInStock?dishId=${dishId}`);
-                const filteredFoodInStock = foodInStockResponse.data.filter(food => food.dishId === parseInt(dishId)); // Filter food items with matching dishId
-                setFoodInStock(filteredFoodInStock);
-                console.log("Fetched and filtered food in stock:", filteredFoodInStock);
+           //     const foodInStockResponse = await axiosInstance.get(`/VoedselVoorraad/${dishId}`);
+            //    const filteredFoodInStock = foodInStockResponse.data.filter(food => food.dishId === parseInt(dishId)); // Filter food items with matching dishId
+           //     setFoodInStock(filteredFoodInStock);
+            //    console.log("Fetched and filtered food in stock:", filteredFoodInStock);
             } catch (error) {
                 console.error("Error fetching dish or food details:", error);
                 setError("Failed to fetch dish or food details.");
@@ -47,42 +47,46 @@ export default function DishDetailsPage() {
     if (error) {
         return <div>{error}</div>;
     }
-
+const x = dish;
     return (
         <div className="dashboard">
             <div>
-                <FunctionButton title="< Back" isBackButton={true} />
+                <FunctionButton title="< Terug" isBackButton={true} />
             </div>
-            <Heading subheading={dish.name} />
+            <Heading pagename={dish.gerechtNaam} />
             
             {/* Dish Image */}
             <img 
                 style={{ borderRadius: '12px', backgroundColor: 'white', padding: '20px' }} 
                 height="300" 
-                src={dish.photoLink} 
-                alt={`${dish.name}`} 
+                src={dish.fotoBestandsnaam} 
+                alt={`${dish.gerechtNaam}`} 
             />
-    
         
-            <Heading pagename="" subheading="Ingredients in stock" />
+        
+            <Heading pagename="" subheading="Ingredienten van het gerecht" />
             {/* Render filtered food items in stock */}
             <div className="food-containers">
-                {foodInStock.length > 0 ? (
-                    foodInStock.map(food => (
-                        <FoodContainer
-                            key={food.id}
-                            foodId={food.id}
-                            foodName={food.name}
-                            expiryDate={food.expirationDate}
-                            image={food.photoLink}
-                            quantity={food.quantity}
-                            category={food.itemType}
-                            stockDate={food.stockDate}
+                {dish.gerechtIngredienten.length > 0 ? (
+                  dish.gerechtIngredienten.map(gig => (
+                     <FoodContainer
+                            key={gig.id}
+                            foodId={gig.id}
+                            foodName={gig.voedselItem.voedselItemNaam}
+                            image={gig.voedselItem.fotoBestandsnaam}
+                            quantity={gig.hoeveelheid}
+                            measure={gig.eenheid}
+                            category={gig.voedselItem.voedselgroep.voedselgroepNaam}
+                            enough= {gig.hoeveelheid <= gig.voedselItem.voedselVoorraad[0]?.hoeveelheid}
                         />
+                        
                     ))
                 ) : (
-                    <p>No food items in stock for this dish.</p>
+                    <p>Er zijn geen producten beschikbaar voor dit gerecht.</p>
                 )}
+            </div>
+                        <div>
+                <FunctionButton title="< Terug" isBackButton={true} />
             </div>
         </div>
     );

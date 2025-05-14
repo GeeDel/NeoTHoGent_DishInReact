@@ -29,6 +29,11 @@ namespace VoedselVoorraadbeheer.Api.Controllers
                 return NotFound(voorraad.Errors);
 
             }
+            var  host = Request.Host;
+            var request = Request.Scheme;
+            foreach(VoedselVoorraadDto v in voorraad.Data) {
+                v.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{v.FotoBestandsnaam}";
+                }
             return Ok(voorraad.Data);
         }
 
@@ -42,6 +47,10 @@ namespace VoedselVoorraadbeheer.Api.Controllers
                 return NotFound(voorraad.Errors);
 
             }
+            var  host = Request.Host;
+            var request = Request.Scheme;
+            voorraad.Data.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{voorraad.Data.FotoBestandsnaam}";
+                
             return Ok(voorraad.Data);
 
         }

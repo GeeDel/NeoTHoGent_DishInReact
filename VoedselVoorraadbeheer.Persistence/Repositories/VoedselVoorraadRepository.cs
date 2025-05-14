@@ -29,6 +29,7 @@ public class VoedselVoorraadRepository : IVoedselVoorraadRepository
                 VoedselItemPath = voorraad.VoedselItem.VoedselItemPath,
                 VoedselgroepNaam = voorraad.VoedselItem.Voedselgroep.VoedselgroepNaam,
                 VoedselEenheid = voorraad.VoedselItem.Eenheid,
+                FotoBestandsnaam = voorraad.VoedselItem.FotoBestandsnaam,
             };
         }
 

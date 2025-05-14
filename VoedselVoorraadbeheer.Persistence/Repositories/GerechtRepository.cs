@@ -72,6 +72,7 @@ public class GerechtRepository : IGerechtRepository
         var gerecht =  await _context.Gerechten
         .Include(g => g.GerechtIngredienten)
         .ThenInclude(gi => gi.VoedselItem)
+        .ThenInclude(vv => vv.VoedselVoorraad)
         .Select(g => new GerechtDto
             {
                 Id = g.Id,
@@ -95,7 +96,16 @@ public class GerechtRepository : IGerechtRepository
                             : new VoedselgroepDto{
                                  Id = gi.VoedselItem.Voedselgroep.Id,
                                  VoedselgroepNaam = gi.VoedselItem.Voedselgroep.VoedselgroepNaam
-                             }
+                             },
+                       VoedselVoorraad = gi.VoedselItem.VoedselVoorraad
+                        .Select(vv => new VoedselItemVoedselVoorraadDto{
+                            DatumInVoorraad = vv.DatumInVoorraad,
+                            Houdbaarheidsdatum = vv.Houdbaarheidsdatum,
+                            Hoeveelheid = vv.Hoeveelheid,
+                            isVerwijderd = vv.IsVerwijderd
+                        })
+                        .ToList()
+                        
                     }
                 }).ToList()
             })

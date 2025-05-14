@@ -16,7 +16,7 @@ export default function ExpiredPage() {
     useEffect(() => {
         const fetchFoodItems = async () => {
             try {
-                const response = await axiosInstance.get("FoodInStock"); // Use axiosInstance
+                const response = await axiosInstance.get("/VoedselVoorraad/Vervallijst");//  const response = await axiosInstance.get("FoodInStock"); // Use axiosInstance   Vervallijst
                 const expiredItems = response.data.filter(item => {
                     const today = new Date();
                     const expiryDate = new Date(item.expirationDate); // Adjust to match API field
