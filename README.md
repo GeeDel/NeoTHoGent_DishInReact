@@ -1,5 +1,5 @@
 # Refactring 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+
 In dit project wordt de code van 2 bestaande applicaties geanalyseerd en opnieuw gestructureerd om zo te komen tot een nieuw project. 
 De ontwerpers  kozen als naam van hun applicaties enerzijds SYNTAX ERROR en anderzijds NOAHS ARK. 
 We verwijzen naar deze projecten als SYNTAX respectievelijk NOAH. 
@@ -7,10 +7,25 @@ We verwijzen naar deze projecten als SYNTAX respectievelijk NOAH.
 # Doel van de bestaande applicaties SYNTAX en NOAH 
 Het doel van de applicaties was om een web gebaseerde applicatie te bouwen die helpt met het beheren van voedsel in voorraad
 en het bepalen van wat met deze voorraad aan gerechten is te realiseren. 
-De applicatie laat toe om een gerecht oor te stellen op basis van de producten in voorraad die de houdbaarheidsdatum naderen.
+De applicatie laat toe om een gerecht voor te stellen op basis van de producten in voorraad die de houdbaarheidsdatum naderen.
 Een gedetailleerde beschrijving is te vinden in de appendix 'Voedselvoorraad beheer'.
 
 # Analyse en strategie
+
+- routering op orde brengen
+- gebruik van de oorspronkelijk endpoints en dto's/models/ classen
+bedoeling is om in eerste instantie  te testen met postman
+- systematisch aanpassing van de namen
+
+    voedselgroeps => voedselgroepen
+    ingredients => ingredienten
+    gerechts => gerechten
+    voedsels => voedselvoorraad
+
+- systematisch gebruik van Id in de class-en tenzij het anders nodig is
+
+- De mapping gebeurt in de backend. Overwegen om te werken op basis van een datatransformatie. Daarvoor een aparte servicelayer gebruiken?
+De endpoints in Syntax worden aangepast aan het gebruik in Noah.
 
     
 ## Prioritaire code
@@ -22,15 +37,28 @@ Bij Noah en Syntax de models / dto’s gebruiken en in in de request de properti
 
 ##Meer technisch 
 
-De mapping gebeurt in de backend  
+## Uitwerking van de API
 
-Op basis van een datatransformatie 
+- maakt gebruik van dotnet9.0
+- entities en relation by convention (microsoft entityframework)
+seeding met HasData()
+database seeden met migration:
+dotnet ef migrations add DesignAndSeeding -p VoedselVoorraadbeheer.Persistence -s VoedselVoorraadbeheer.Api
+- dto's om cirkelverwijzingen te vermijden
+- de repository-acties vangen in een try / cath en een resultDatamodel gebruiken om fouten of gegevens door te geven
+de methoden awaiten met async
+-  gebruik maken van een resultmodel om fouten en data door te geven aan de aanroepende procedure
+- gebruik maken van mysql-server die beschikbaar is op Linux 
+Hiervoor gebruik maken van nuGet-package Pomelo.EntityFrameworkCore.MySql wat duidelijk beter is dan MySql.EntityFrameworkCore omdat dit problemen geeft met de 'lock'.
 
-En daarvoor een aparte servicelayergebruiker 
+## Uitwerking van Client
 
-De endpoints in Syntax worden aangepast voor het gebruik in Noah 
+- de client is geschreven in javascript React + Vite
+- er was aanpassing nodig van de comonent Sidebar.jsx waar het gebruik van NavLink een fout gaf in de node modules. Concreet moest er een aanpassing gebeuren in App.jsx en de SideBar component binnen de Routes te plaatsen.
+- er wordt afgezein van een apart layer voor de mapping. De aanpassingen kunnen heel eenvoudig gebeuren binnen de pages  componenten.
 
-Vragen
+
+# Vragen
 Kunnen frontend / backend alle2 in javascript? 
 Wat is de reden voor dotnet in backend? 
 
@@ -47,6 +75,7 @@ Een branch voor elke nieuwe feature; veel features gebruiken.
 Het valt sterk te overwegen om ook de opslagmogelijkheden van Azure te gebruiken, cocreet SQL. 
 
 Het zou goed zijn aan te vullen met Microsoft Identity om inloggen en authorisatie mogelijk te maken. 
+
 
 # Opstartgids
 
