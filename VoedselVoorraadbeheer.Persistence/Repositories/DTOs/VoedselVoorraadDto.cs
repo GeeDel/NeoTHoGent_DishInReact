@@ -15,5 +15,7 @@ public class VoedselVoorraadDto
         public string VoedselgroepNaam { get; set; } = null!;
         public string VoedselEenheid { get; set; } = null!;
 
+        public string FotoBestandsnaam {get; set; }
+
         public byte isVerwijderd {get; set; }
 }

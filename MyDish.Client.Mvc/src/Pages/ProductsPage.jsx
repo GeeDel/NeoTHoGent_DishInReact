@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import FoodContainer from "../components/FoodContainer.jsx";
 import Heading from "../components/Heading.jsx";
 import axiosInstance from "../Api/api";
+import FunctionButton from '../components/FunctionButton.jsx';
+
 
 export default function ProductsPage() {
   const [productData, setProductData] = useState([]); // State to hold product data
@@ -32,6 +34,9 @@ export default function ProductsPage() {
 
   return (
     <div className="dashboard">
+      <div>
+          <FunctionButton title="< Terug" isBackButton={true} />
+      </div>
       <Heading subheading="Producten in stock" />
       <div className="food-containers">
         {productData.length > 0 ? (
@@ -45,13 +50,17 @@ export default function ProductsPage() {
               quantity={item.hoeveelheid}
               measure={item.voedselEenheid}
               category= {item.voedselgroepNaam}
-              //image={item.photoLink}
+              image={item.fotoBestandsnaam}
+              enough={item.hoeveelheid > 0}
             />
           ))
         ) : (
           <p>Geen producten bescikbaar.</p>
         )}
       </div>
+      <div>
+            <FunctionButton title="< Terug" isBackButton={true} />
+        </div>
     </div>
   );
 }

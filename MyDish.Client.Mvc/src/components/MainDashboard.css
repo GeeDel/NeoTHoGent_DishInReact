@@ -22,7 +22,6 @@
 .dashboard-heading {
     text-align: left;
     margin-bottom: 20px;
-    border-bottom: #28a745;
 }
 
 .dashboard-subheading {
@@ -31,7 +30,6 @@
     border-radius: 10px;
     width: 90%; /* Default width for larger screens */
     margin: 0 auto; /* Center-align for larger screens */
-    border-bottom: #dc3545;
 }
 
 .dashboard-heading h1 {

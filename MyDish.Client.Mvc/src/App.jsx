@@ -26,11 +26,14 @@ const App = () => {
                     <Sidebar>  </Sidebar>
                     <div className="main-content"></div>
                     <Routes>
-                            <Route path="/" element={<FoodItemsPage />} />   // origeel MainDashboard
+                            <Route path="/" element={<DishesPage />} />   // origeel MainDashboard
                             <Route path="/food-items" element={<FoodItemsPage />} />
-                            <Route path="/dishes" element={<DishesPage />} />  TODO: add Dishdetail page   origineel DishesPage
+                            <Route path="/dishes" element={<DishesPage />} /> 
+                            <Route path="/dish/:dishId" element={<DishDetailsPage />} />  
                             <Route path="/expired" element={<ExpiredPage />} />
                             <Route path="/products" element={<ProductsPage />} />
+                         {/*   <Route path="/products/:productsId" element={<ProductsPage />} />   */}
+
                     </Routes>
                 </HashRouter>         
 

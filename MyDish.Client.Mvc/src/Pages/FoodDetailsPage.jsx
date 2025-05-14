@@ -21,7 +21,7 @@ export default function FoodDetailsPage() {
         const fetchFoodDetails = async () => {
             try {
                 setLoading(true);  // Start loading for food
-                const response = await axiosInstance.get(`FoodInStock/${foodId}`);
+                const response = await axiosInstance.get(`VoedselVorraad/${foodId}`);
                 const foodData = response.data;  // Extract food data
                 setFoodDetails(foodData);
                 console.log("Fetched food details:", foodData); // Log fetched food details
@@ -92,19 +92,19 @@ export default function FoodDetailsPage() {
         const { expirationDate, quantity } = updatedFood;
 
         const updateData = {
-            expirationDate, // Only update expirationDate and quantity
-            quantity, // Only update quantity
+            HoudbaarheidsDatum: expirationDate, // Only update expirationDate and quantity
+            Hoeveelheid: quantity, // Only update quantity
         };
 
         try {
             // Send the updated data to the backend
-            await axiosInstance.put(`/FoodInStock/${foodId}`, updateData);
+            await axiosInstance.put(`/VoedselVoorraad/${foodId}`, updateData);
 
             // Close the update popup after the update is successful
             setShowUpdatePopup(false);
             // Optionally, you can refetch the food details after update if needed
-            const response = await axiosInstance.get(`FoodInStock/${foodId}`);
-            setFoodDetails(response.data); // Update foodDetails with the new data
+           // const response = await axiosInstance.get(`FoodInStock/${foodId}`);
+           // setFoodDetails(response.data); // Update foodDetails with the new data
         } catch (error) {
             console.error("Failed to update item:", error);
             console.error("Error response data:", error.response?.data); // Log error details

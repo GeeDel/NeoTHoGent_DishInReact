@@ -60,6 +60,9 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             var  host = Request.Host;
             var request = Request.Scheme;
             gerecht.Data.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{gerecht.Data.FotoBestandsnaam}";
+            foreach(GerechtIngredientDto  gi in gerecht.Data.GerechtIngredienten){
+                    gi.VoedselItem.FotoBestandsnaam =  $"{request}://{host}/Afbeeldingen/{gi.VoedselItem.FotoBestandsnaam}";
+                }
             return Ok(gerecht.Data);
         }
 

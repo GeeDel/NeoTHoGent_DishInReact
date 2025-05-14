@@ -37,9 +37,9 @@ export default function DishesPage() {
   return (
     <div className="dashboard">
        <div>                    
-          <FunctionButton title=" < Back" isBackButton={true} />
+          <FunctionButton title=" < Terug" isBackButton={true} />
       </div>
-      <Heading subheading="Available recipes" />
+      <Heading subheading="Onze gerechten" />
 
       {/* Food Containers */}
       <div className="food-containers">
@@ -47,16 +47,18 @@ export default function DishesPage() {
           dishData.map((item) => (
             <DishContainer
               key={item.id}
-              dishName={item.gerechtNaam}   //{item.name}
-         //     expiryDate={item.Houdbaarheidsdatum}  ////{item.expiryDate}
+              dishName={item.gerechtNaam}   
               image={item.fotoBestandsnaam}   //item.photoLink
               dishId={item.id} //dish id's are not foodinstock id's
             />
           ))
         ) : (
-          <p>No dishes available.</p> 
+          <p>Er zijn geen gerechten.</p> 
         )}
       </div>
+      <div>                    
+          <FunctionButton title=" < Terug" isBackButton={true} />
+      </div>    
     </div>
   );
 }
