@@ -36,7 +36,7 @@ public class VoedselItemRepository : IVoedselItemRepository
                     Voedselgroep = new VoedselgroepDto
                     {
                         Id = v.Id,
-                        VoedselgroepNaam = v.VoedselItemNaam,
+                        VoedselgroepNaam = v.Voedselgroep.VoedselgroepNaam,
                         IsVerwijderd = v.IsVerwijderd,
                     },
                     VoedselVoorraad = v.VoedselVoorraad.Select(  v =>  new VoedselItemVoedselVoorraadDto{
@@ -97,7 +97,7 @@ public class VoedselItemRepository : IVoedselItemRepository
                     Voedselgroep = new VoedselgroepDto
                     {
                         Id = v.Id,
-                        VoedselgroepNaam = v.VoedselItemNaam,
+                        VoedselgroepNaam = v.Voedselgroep.VoedselgroepNaam,
                         IsVerwijderd = v.IsVerwijderd,
                     },
                     VoedselVoorraad = v.VoedselVoorraad.Select(  v =>  new VoedselItemVoedselVoorraadDto{

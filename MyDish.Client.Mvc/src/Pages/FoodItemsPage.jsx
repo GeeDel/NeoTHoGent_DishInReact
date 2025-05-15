@@ -3,19 +3,58 @@ import FoodContainer from "../components/FoodContainer.jsx";
 import Heading from "../components/Heading.jsx";
 import FunctionButton from "../components/FunctionButton.jsx";
 import axiosInstance from "../Api/api";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 
 export default function FoodItemsPage() {
+    // file upload
+    const MAX_FILE_SIZE = 3145728 // = 3MB  ander vb 102400; //100KB
+    const MAX_COUNT_FILES = 1;
+    const supportedFormats = ['image/jpg', 'image/png', 'image/jpeg'];
+    //
+    const validationSchema = Yup.object().shape({
+        foodName: Yup.string().required("Naam voor item is verplicht!"),
+        unity: Yup.string().required("Geef een eenheidsmaat op!"),
+        category: Yup.string("").required("Categorie is verplicht!"),
+       // interests: Yup.array().min(1,"Kies minstens één").required("Kies minstens één."),
+        filesToUpload: Yup.mixed().optional()
+        .test('fileFormat', 'Enkel jpeg,jpg of png', (files) => {
+        for( const file of files)
+        {
+        if (!supportedFormats.includes(file.type))
+                return false;
+        };
+        return true;
+
+        }
+    )
+        .test('fileSize', 'Het bestand mag niet groter zijn dan 3MB',  (files) => {
+        for( const file of files)
+        {
+            if(file.size <= MAX_FILE_SIZE) 
+                return true;
+            return false;
+        }
+        return true;
+        }
+        )
+        .test("fileCount", `Maximum aantel bestanden: ${MAX_COUNT_FILES}`, (files) => {
+            return files.length <= MAX_COUNT_FILES;
+        })
+
+    });
+    //
     const [foodItems, setFoodItems] = useState([]);
+    const [foodGroups, setFoodGroups] = useState([]);
     const [showPopup, setShowPopup] = useState(false);
     const [newItem, setNewItem] = useState({
         foodName: "",
-        expiryDate: "",
-        stockDate: new Date().toISOString().split("T")[0],
         image: "",
-        quantity: "",
-        category: ""
+        category: "",
+        unity: "",
+        filesToUpload: []
     });
-
+  
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -24,7 +63,10 @@ export default function FoodItemsPage() {
             try {
                 const response = await axiosInstance.get("/VoedselItems"); //await axiosInstance.get("/FoodInStock");
                 setFoodItems(response.data);
-                console.log(response.data);
+                // Get vedselgroepen
+                const groepResponse = await axiosInstance.get("/voedselgroep");
+                setFoodGroups(groepResponse.data);
+
             } catch (error) {
                 setError(error.response ? error.response.data : "Failed to fetch food items.");
             } finally {
@@ -34,29 +76,32 @@ export default function FoodItemsPage() {
 
         fetchFoodItems();
     }, []);
-
-    const sortByName = () => {
-        const sortedItems = [...foodItems].sort((a, b) => a.name.localeCompare(b.name));
+    const sortByCategory = () => {
+        const sortedItems = [...foodItems].sort((a, b) => a.voedselgroep.voedselgroepNaam
+                    .localeCompare(b.voedselgroep.voedselgroepNaam));
         setFoodItems(sortedItems);
     };
-
+    const sortByName = () => {
+        const sortedItems = [...foodItems].sort((a, b) => a.voedselItemNaam
+                    .localeCompare(b.voedselItemNaam));
+        setFoodItems(sortedItems);
+    };
+{/*}
     const sortByExpiryDate = () => {
         const sortedItems = [...foodItems].sort((a, b) => new Date(a.expirationDate) - new Date(b.expirationDate));
         setFoodItems(sortedItems);
     };
+*/}
 
-    const sortByCategory = () => {
-        const sortedItems = [...foodItems].sort((a, b) => a.foodGroupName.localeCompare(b.foodGroupName));
-        setFoodItems(sortedItems);
-    };
-
+{/*}
     const sortByStockDate = () => {
         const sortedItems = [...foodItems].sort((a, b) => new Date(a.stockDate) - new Date(b.stockDate));
         setFoodItems(sortedItems);
     };
-
+*/}
     const addFoodItem = async () => {
         try {
+    {/*
             // First request: Add product
             const productPayload = {
                 unitId: 1,
@@ -71,33 +116,38 @@ export default function FoodItemsPage() {
             if (!productId) {
                 throw new Error("Failed to retrieve product ID");
             }
-    
+    */}
+
+
             // Second request: Add food in stock
             const foodItemPayload = {
-                productId: productId,
-                name: newItem.foodName,
-                itemType: "product",
-                photoLink: newItem.image,
-                stockDate: newItem.stockDate,
-                expirationDate: newItem.expiryDate,
-                quantity: Number(newItem.quantity),
+                VoedselItemNaam: newItem.foodName,
+                VoedselItemPath: "",
+                Eenheid: newItem.unity,
+                VoedselgroepId: parseInt(newItem.category),
+                FotoBestandsnaam: newItem.filesToUpload[0].name,
+                filesToUpload: newItem.filesToUpload,
+                isVerwijderd: false
             };
-    
-            const foodResponse = await axiosInstance.post("/FoodInStock", foodItemPayload);
+
+            const foodResponse = await axiosInstance.postForm("/voedselitems", foodItemPayload,
+                { withCredentials: true },
+                {Headers: {"Content-Type": "multipart/form-data"} });
             setFoodItems([...foodItems, foodResponse.data]);
     
             // Reset form and close popup
             setShowPopup(false);
             setNewItem({
                 foodName: "",
-                expiryDate: "",
-                stockDate: new Date().toISOString().split("T")[0],
                 image: "",
-                quantity: "",
-                category: ""
+                category: "",
+                unity: "",
+                filesToUpload:[]
+
             });
         } catch (error) {
-            setError("Failed to add food item. Please try again.");
+            setError(`Failed to add food item. Please try again.
+                Error: ${error}`);
         }
     };
     
@@ -109,19 +159,21 @@ export default function FoodItemsPage() {
 
     if (loading) return <div>Loading...</div>;
     if (error) return <div>Error: {error}</div>;
-
+    // fo
     return (
         <div className="dashboard">
             <div>
-                <FunctionButton title=" < Back" isBackButton={true} />
+                <FunctionButton title=" < Terug" isBackButton={true} />
             </div>
-            <Heading subheading="Food items in stock" />
+            <Heading subheading="Producten: algemene eigenschappen" />
             <div className="buttons-row">
-                <FunctionButton title={"Sort by name"} onClick={sortByName} />
-                <FunctionButton title={"Sort by expiry date"} onClick={sortByExpiryDate} />
-                <FunctionButton title={"Sort by category"} onClick={sortByCategory} />
-                <FunctionButton title={"Sort by added date"} onClick={sortByStockDate} />
-                <button className="add-button" onClick={() => setShowPopup(true)}>Add Food Item</button>
+                <FunctionButton title={"Sorteer op naam"} onClick={sortByName} />
+                <FunctionButton title={"Sorteer op categorie"} onClick={sortByCategory} />
+{/*
+                <FunctionButton title={"Sorteer op vervaldatum"} onClick={sortByExpiryDate} />
+                <FunctionButton title={"Sorteer op datum in"} onClick={sortByStockDate} />
+*/}
+                <button className="add-button" onClick={() => setShowPopup(true)}>Voeg een item toe</button>
             </div>
 
             <div className="food-containers">
@@ -129,123 +181,60 @@ export default function FoodItemsPage() {
                     foodItems.map((item) => (
                         <FoodContainer
                             key={item.id}
-                            foodName={item.voedselItemNaam}   //{item.name}
-                          //  expiryDate={item.expirationDate}
-                            image={item.fotoBestandsnaam}  //    {item.photoLink}
-                            eenheid={item.eenheid}
-                           // quantity={item.quantity}
+                            foodName={item.voedselItemNaam} 
+                            image={item.fotoBestandsnaam}  
+                            measure={item.eenheid}
                             voedselgroepId={item.voedselgroepId}
-                           // category={item.foodGroupName}
+                            category={item.voedselgroep.voedselgroepNaam}
                             foodId={item.id}
-                          //  stockDate={item.stockDate}
                         />
                     ))
                 ) : (
-                    <p>No food items available.</p>
+                    <p>Geen voedselitems gevonden.</p>
                 )}
             </div>
 
             {showPopup && (
-                <div className="popup">
+                <form className="popup"  encType="multipart/form-data">
                     <div className="popup-content">
-                        <h2>Add New Food Item</h2>
+                        <h2>Voeg een item toe</h2>
                         <label>
-                            Food Name:
+                            Item naam:
                             <input type="text" name="foodName" value={newItem.foodName} onChange={handleInputChange} />
                         </label>
+
+                        <label
+                            htmlFor="filesToUpload" className="text-blue-400">
+                                Jouw foto: kies (maximum) één bestand (jpeg, jpg, png) 
+                        </label>
+
+                       <input className="text-blue-400"
+                            type="file" name="filesToUpload" id="filesToUpload" accept=".jpg,.jpeg,.png"
+                            multiple
+                            onChange={(e) => {
+                                setNewItem({ ...newItem, 'filesToUpload': e.currentTarget.files});}
+                            } /> 
                         <label>
-                            Expiry Date:
-                            <input type="date" name="expiryDate" value={newItem.expiryDate} onChange={handleInputChange} />
+                            Eenheid:
+                            <input type="text" name="unity" value={newItem.unity} onChange={handleInputChange} />
                         </label>
                         <label>
-                            Stock Date:
-                            <input type="date" name="stockDate" value={newItem.stockDate} onChange={handleInputChange} />
-                        </label>
-                        <label>
-                            Image URL:
-                            <input type="text" name="image" value={newItem.image} onChange={handleInputChange} />
-                        </label>
-                        <label>
-                            Quantity in grams:
-                            <input type="number" name="quantity" value={newItem.quantity} onChange={handleInputChange} />
-                        </label>
-                        <label>
-                            Category:
+                            Categorie:
                             <select name="category" value={newItem.category} onChange={handleInputChange}>
-                                <option value="">Select a category</option>
-                                <option value="1">Citrus Fruits</option>
-                                <option value="2">Berries</option>
-                                <option value="3">Stone Fruits</option>
-                                <option value="4">Pome Fruits</option>
-                                <option value="5">Tropical Fruits</option>
-                                <option value="6">Melons</option>
-                                <option value="7">Exotic Fruits</option>
-                                <option value="8">Fleshy Fruits</option>
-                                <option value="9">Rice</option>
-                                <option value="10">Oats</option>
-                                <option value="11">Wheat</option>
-                                <option value="12">Beef</option>
-                                <option value="13">Lamb</option>
-                                <option value="14">Pork</option>
-                                <option value="15">Poultry</option>
-                                <option value="16">Turkey</option>
-                                <option value="17">Duck</option>
-                                <option value="18">Processed Meats</option>
-                                <option value="19">Leafy Greens</option>
-                                <option value="20">Cabbage Vegetables</option>
-                                <option value="21">Root Vegetables</option>
-                                <option value="22">Allium Vegetables</option>
-                                <option value="23">Nightshade Vegetables</option>
-                                <option value="24">Squash and Gourds</option>
-                                <option value="25">Mushrooms</option>
-                                <option value="26">Milk</option>
-                                <option value="27">Cheese</option>
-                                <option value="28">Yogurt</option>
-                                <option value="29">Butter</option>
-                                <option value="30">Cream</option>
-                                <option value="31">Beans</option>
-                                <option value="32">Lentils</option>
-                                <option value="33">Peas</option>
-                                <option value="34">Animal Fats</option>
-                                <option value="35">Plant-based Fats</option>
-                                <option value="36">Oil's</option>
-                                <option value="37">Fish</option>
-                                <option value="38">Shellfish</option>
-                                <option value="39">Cakes</option>
-                                <option value="40">Pastries</option>
-                                <option value="41">Candies</option>
-                                <option value="42">Ice Cream</option>
-                                <option value="43">Cookies</option>
-                                <option value="44">Aromatic Spices</option>
-                                <option value="45">Heat-Spicy Spices</option>
-                                <option value="46">Earthy Spices</option>
-                                <option value="47">Sweet Spices</option>
-                                <option value="48">Water-based Beverages</option>
-                                <option value="49">Coffee-based Beverages</option>
-                                <option value="50">Tea-based Beverages</option>
-                                <option value="51">Juices</option>
-                                <option value="52">Soft Drinks</option>
-                                <option value="54">Biers</option>
-                                <option value="55">Wines</option>
-                                <option value="56">Whiskey</option>
-                                <option value="57">Rum</option>
-                                <option value="58">Spirits</option>
-                                <option value="59">Cold sauces</option>
-                                <option value="60">Warm sauces</option>
-                                <option value="61">Long Pastas</option>
-                                <option value="63">Short Pasta</option>
-                                <option value="64">Baked breads</option>
-                                <option value="65">Steamed breads</option>
-                                <option value="66">Pan breads</option>
-                                <option value="67">Sweet breads</option>
+                                    {foodGroups.map((s)  => (
+                                        <option key={s.id} value= {s.id}>
+                                            {s.voedselgroepNaam}
+                                        </option>
+
+                                    ))}
                             </select>
                         </label>
                         <div className="popup-buttons">
-                            <button onClick={addFoodItem}>Add Item</button>
-                            <button onClick={() => setShowPopup(false)}>Cancel</button>
+                            <button onClick={() => setShowPopup(false)}>Annuleer</button>
+                            <button onClick={addFoodItem}>Voeg toe</button>
                         </div>
                     </div>
-                </div>
+                </form>
             )}
         </div>
     );

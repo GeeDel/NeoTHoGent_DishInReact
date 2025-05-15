@@ -184,7 +184,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
                 return BadRequest(new { Message = "Ongeldige invoer." });
             }
 
-            // chech for files
+            // check for files
             bool foutBestand =  mpVoedselItem.filesToUpload == null || mpVoedselItem.filesToUpload.Count() == 0 || mpVoedselItem.filesToUpload.Count() > 1 
                          || !mpVoedselItem.filesToUpload.Any(f => f.ContentType.Contains("image/"));
             if (foutBestand)
