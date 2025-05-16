@@ -3,8 +3,13 @@ import FoodContainer from "../components/FoodContainer.jsx";
 import Heading from "../components/Heading.jsx";
 import FunctionButton from "../components/FunctionButton.jsx";
 import axiosInstance from "../Api/api";
+import { useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+//
+
+import ButtonDelete from "../components/ButtonDelete.jsx";
+import { RiDeleteBinLine } from "react-icons/ri";
 
 export default function FoodItemsPage() {
     // file upload
@@ -54,9 +59,14 @@ export default function FoodItemsPage() {
         unity: "",
         filesToUpload: []
     });
-  
+    const [itemToDelete, setItemToDelete] = useState( {});
+    const [showDeletePopup, setShowDeletePopup] = useState(false, setItemToDelete); // State for delete popup
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    //
+    const navigate = useNavigate();  // To navigate to another page on error or success
+
 
     useEffect(() => {
         const fetchFoodItems = async () => {
@@ -65,7 +75,9 @@ export default function FoodItemsPage() {
                 setFoodItems(response.data);
                 // Get vedselgroepen
                 const groepResponse = await axiosInstance.get("/voedselgroep");
-                setFoodGroups(groepResponse.data);
+                setFoodGroups(groepResponse.data.sort());
+          //      {setFoodGroups(foodGroups.slice({id: 0, voedselgroepNaam:"Selecteer"}))}
+
 
             } catch (error) {
                 setError(error.response ? error.response.data : "Failed to fetch food items.");
@@ -100,7 +112,6 @@ export default function FoodItemsPage() {
     };
 */}
     const addFoodItem = async () => {
-        try {
     {/*
             // First request: Add product
             const productPayload = {
@@ -117,40 +128,69 @@ export default function FoodItemsPage() {
                 throw new Error("Failed to retrieve product ID");
             }
     */}
-
-
+            // als geen voedselgroep is gekozen
+                if(newItem.category == ""){
+                // Reset form and close popup
+                setShowPopup(false);
+                setNewItem({
+                    foodName: "",
+                    image: "",
+                    category: "",
+                    unity: "",
+                    filesToUpload:[]
+                     });
+                return null;
+            }
+            const selGroupId = parseInt(newItem.category);
+            const selGroup = foodGroups.find(g => g.id === selGroupId);
+            const groupPathElement = selGroup.voedselgroepNaam;
             // Second request: Add food in stock
             const foodItemPayload = {
                 VoedselItemNaam: newItem.foodName,
-                VoedselItemPath: "",
+                VoedselItemPath: `${groupPathElement}/${newItem.foodName}`,
                 Eenheid: newItem.unity,
                 VoedselgroepId: parseInt(newItem.category),
                 FotoBestandsnaam: newItem.filesToUpload[0].name,
                 filesToUpload: newItem.filesToUpload,
-                isVerwijderd: false
+                isVerwijderd: 0
             };
+            try{
+                const foodResponse = await axiosInstance.postForm("/voedselitems", foodItemPayload,
+                        {Headers: {"Content-Type": "multipart/form-data"} } ,
+                        { withCredentials: true }
+                    );
+                setFoodItems([...foodItems, foodResponse.data]);
+        
+                // Reset form and close popup
+                setShowPopup(false);
+                setNewItem({
+                    foodName: "",
+                    image: "",
+                    category: "",
+                    unity: "",
+                    filesToUpload:[]
 
-            const foodResponse = await axiosInstance.postForm("/voedselitems", foodItemPayload,
-                { withCredentials: true },
-                {Headers: {"Content-Type": "multipart/form-data"} });
-            setFoodItems([...foodItems, foodResponse.data]);
-    
-            // Reset form and close popup
-            setShowPopup(false);
-            setNewItem({
-                foodName: "",
-                image: "",
-                category: "",
-                unity: "",
-                filesToUpload:[]
-
-            });
+                });
         } catch (error) {
             setError(`Failed to add food item. Please try again.
                 Error: ${error}`);
         }
     };
     
+    const handleDelete= async (e, item) => {
+        e.stopPropagation;
+        try {
+            await axiosInstance.delete(`/voedselitems/${item.id}`);
+            setShowDeletePopup(false, setItemToDelete({})); // Close the popup
+            navigate("/food-items"); // Redirect back to the food items list page
+        } catch (error) {
+         //   console.error("Failed to delete item:", error);
+            setShowDeletePopup(false);
+            navigate("/not-found");
+        }
+         // e.stopPropagation();
+            return null;
+    }
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -179,6 +219,7 @@ export default function FoodItemsPage() {
             <div className="food-containers">
                 {foodItems.length > 0 ? (
                     foodItems.map((item) => (
+                        <div key={`div_${item.id}`}>
                         <FoodContainer
                             key={item.id}
                             foodName={item.voedselItemNaam} 
@@ -186,13 +227,23 @@ export default function FoodItemsPage() {
                             measure={item.eenheid}
                             voedselgroepId={item.voedselgroepId}
                             category={item.voedselgroep.voedselgroepNaam}
-                            foodId={item.id}
-                        />
+                            foodId={item.id}>
+
+                            </FoodContainer>
+                        <ButtonDelete
+                           key={`delete_${item.id}`}
+
+                            onClick={(e) => setShowDeletePopup(e, true, setItemToDelete(item))}>
+                                <RiDeleteBinLine />                           
+                         </ButtonDelete>
+                        </div>
+
                     ))
                 ) : (
                     <p>Geen voedselitems gevonden.</p>
                 )}
             </div>
+
 
             {showPopup && (
                 <form className="popup"  encType="multipart/form-data">
@@ -221,6 +272,7 @@ export default function FoodItemsPage() {
                         <label>
                             Categorie:
                             <select name="category" value={newItem.category} onChange={handleInputChange}>
+                                    <option key="groupOption_0" value="0">Maak je keuze</option>
                                     {foodGroups.map((s)  => (
                                         <option key={s.id} value= {s.id}>
                                             {s.voedselgroepNaam}
@@ -235,6 +287,18 @@ export default function FoodItemsPage() {
                         </div>
                     </div>
                 </form>
+            )}
+
+            {showDeletePopup && (
+                <div className="popup">
+                    <div className="popup-content">
+                        <h2>Weet je zeker dat je {itemToDelete.voedselItemNaam} ( eenheid: {itemToDelete.eenheid}) wil wissen?</h2>
+                        <div className="popup-buttons">
+                            <button onClick={(e) => handleDelete(e,itemToDelete)}>Wis</button>
+                            <button onClick={() => setShowDeletePopup(false)}>Nee</button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );

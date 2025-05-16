@@ -93,7 +93,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<VoedselItemResponseModel>> AddVoedselItemAsync([FromBody] VoedselItemMultipartRequestModel mpVoedselItem)
+        public async Task<ActionResult<VoedselItemResponseModel>> AddVoedselItemAsync([FromForm] VoedselItemMultipartRequestModel mpVoedselItem)
         {
             
             if (mpVoedselItem == null)
