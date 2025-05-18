@@ -8,6 +8,7 @@ import ExpiredPage from "./Pages/ExpiredPage.jsx";
 import FoodDetailsPage from "./Pages/FoodDetailsPage.jsx";
 import ProductsPage from './Pages/ProductsPage.jsx';
 import DishDetailsPage from "./Pages/DishDetailsPage.jsx";
+import ManagingPage from "./Pages/ManagingPage.jsx";
 //
 /*import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
@@ -32,6 +33,7 @@ const App = () => {
                             <Route path="/dish/:dishId" element={<DishDetailsPage />} />  
                             <Route path="/expired" element={<ExpiredPage />} />
                             <Route path="/products" element={<ProductsPage />} />
+                            <Route path="/managing" element={<ManagingPage/>} />
                          {/*   <Route path="/products/:productsId" element={<ProductsPage />} />   */}
 
                     </Routes>

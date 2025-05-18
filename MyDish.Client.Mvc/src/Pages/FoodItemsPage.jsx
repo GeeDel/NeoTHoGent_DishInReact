@@ -87,7 +87,7 @@ export default function FoodItemsPage() {
         };
 
         fetchFoodItems();
-    }, []);
+    }, [], foodItems);
     const sortByCategory = () => {
         const sortedItems = [...foodItems].sort((a, b) => a.voedselgroep.voedselgroepNaam
                     .localeCompare(b.voedselgroep.voedselgroepNaam));
@@ -111,23 +111,8 @@ export default function FoodItemsPage() {
         setFoodItems(sortedItems);
     };
 */}
-    const addFoodItem = async () => {
-    {/*
-            // First request: Add product
-            const productPayload = {
-                unitId: 1,
-                name: newItem.foodName,
-                foodGroupTypeId: Number(newItem.category),
-                photoLink: ""
-            };
-    
-            const productResponse = await axiosInstance.post("/Products", productPayload);
-            const productId = productResponse.data.id; // Assuming 'id' is returned from the response
-    
-            if (!productId) {
-                throw new Error("Failed to retrieve product ID");
-            }
-    */}
+    const addFoodItem = async (e) => {
+            e.preventDefault();
             // als geen voedselgroep is gekozen
                 if(newItem.category == ""){
                 // Reset form and close popup
@@ -144,19 +129,22 @@ export default function FoodItemsPage() {
             const selGroupId = parseInt(newItem.category);
             const selGroup = foodGroups.find(g => g.id === selGroupId);
             const groupPathElement = selGroup.voedselgroepNaam;
-            // Second request: Add food in stock
-            const foodItemPayload = {
-                VoedselItemNaam: newItem.foodName,
-                VoedselItemPath: `${groupPathElement}/${newItem.foodName}`,
-                Eenheid: newItem.unity,
-                VoedselgroepId: parseInt(newItem.category),
-                FotoBestandsnaam: newItem.filesToUpload[0].name,
-                filesToUpload: newItem.filesToUpload,
-                isVerwijderd: 0
+            // Add fooditem
+            const foodItemPayload = new FormData(); {
+            foodItemPayload.append("VoedselItemNaam",newItem.foodName);
+            foodItemPayload.append("VoedselItemPath", `${groupPathElement}/${newItem.foodName}`);
+            foodItemPayload.append("Eenheid", newItem.unity);
+            foodItemPayload.append("VoedselgroepId", parseInt(newItem.category));
+            foodItemPayload.append("FotoBestandsnaam", newItem.filesToUpload[0].name);
+            foodItemPayload.append("isVerwijderd", 0);
             };
-            try{
-                const foodResponse = await axiosInstance.postForm("/voedselitems", foodItemPayload,
-                        {Headers: {"Content-Type": "multipart/form-data"} } ,
+            for (let i = 0; i < newItem.filesToUpload.length; i++) {
+                foodItemPayload.append("filesToUpload", newItem.filesToUpload[i]); // exact naam matchen
+            }
+ 
+            try
+            {
+            const foodResponse = await axiosInstance.postForm("/voedselitems", foodItemPayload,
                         { withCredentials: true }
                     );
                 setFoodItems([...foodItems, foodResponse.data]);
@@ -171,10 +159,13 @@ export default function FoodItemsPage() {
                     filesToUpload:[]
 
                 });
-        } catch (error) {
-            setError(`Failed to add food item. Please try again.
-                Error: ${error}`);
-        }
+            } catch(error){
+                    console.log(error);
+            }
+            finally{
+                setShowPopup(false)
+            }
+
     };
     
     const handleDelete= async (e, item) => {
@@ -188,8 +179,7 @@ export default function FoodItemsPage() {
             setShowDeletePopup(false);
             navigate("/not-found");
         }
-         // e.stopPropagation();
-            return null;
+        return null;
     }
 
     const handleInputChange = (e) => {
@@ -246,7 +236,7 @@ export default function FoodItemsPage() {
 
 
             {showPopup && (
-                <form className="popup"  encType="multipart/form-data">
+                <form method="POST" className="popup" onSubmit={addFoodItem} encType="multipart/form-data">
                     <div className="popup-content">
                         <h2>Voeg een item toe</h2>
                         <label>
@@ -283,7 +273,8 @@ export default function FoodItemsPage() {
                         </label>
                         <div className="popup-buttons">
                             <button onClick={() => setShowPopup(false)}>Annuleer</button>
-                            <button onClick={addFoodItem}>Voeg toe</button>
+                            <button type="submit">Voeg toe</button>
+                            {/* onClick={addFoodItem} */}
                         </div>
                     </div>
                 </form>

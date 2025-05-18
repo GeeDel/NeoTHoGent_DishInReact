@@ -100,7 +100,16 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             {
                 return BadRequest(new { Message = "Ongeldige invoer." });
             }
-
+            var resultFiles = Request.ReadFormAsync();
+            if (! resultFiles.IsCompletedSuccessfully)
+            {
+                return BadRequest("Ongeldige aanvraag");
+            }
+            // the data ======================================================================
+            //var body = resultFiles.Result;
+            //
+            //  the image
+          //  mpVoedselItem.filesToUpload = body.Files;         
             // chech for files
             bool foutBestand =  mpVoedselItem.filesToUpload == null 
                         || mpVoedselItem.filesToUpload.Count() == 0 || mpVoedselItem.filesToUpload.Count() > 1 
@@ -114,7 +123,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             var request = Request.Scheme;
             
             var existingVoedselgroep = await _voedselItemRepository.GetByIdAsync(mpVoedselItem.VoedselgroepId);
-            if (existingVoedselgroep == null)
+            if (!existingVoedselgroep.Success)
             {
                 return BadRequest(new { Message = "Ongeldige voedselgroep (Id: {voedselItem.VoedselgroepId})." });
             }

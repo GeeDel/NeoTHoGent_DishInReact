@@ -6,7 +6,9 @@ import './Sidebar.css';
 import logo from "../assets/logo.png";
 import { useState, useEffect } from "react";
 import { LuLeaf } from "react-icons/lu"; // Ensure the path is correct
+import { MdOutlineManageAccounts } from "react-icons/md";
 import { NavLink } from 'react-router-dom'; // Use NavLink for active styling
+
 
 function Sidebar() {
     const [isExpanded, setIsExpanded] = useState(true);
@@ -18,6 +20,7 @@ function Sidebar() {
         { icon: <BiDish />, text: 'Dishes', path: 'dishes' },
         { icon: <FaRegCalendarTimes />, text: 'Vervallen', path: '/expired' },
         { icon: <MdFoodBank />, text: 'Producten', path: '/products'},
+        { icon: <MdOutlineManageAccounts/>, text: 'Beheer', path: '/managing'}
         //{ icon: <FiLogOut />, text: 'Account', path: '/account' }
     ];
 
