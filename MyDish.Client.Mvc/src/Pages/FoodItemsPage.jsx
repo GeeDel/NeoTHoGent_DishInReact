@@ -22,7 +22,7 @@ export default function FoodItemsPage() {
         unity: Yup.string().required("Geef een eenheidsmaat op!"),
         category: Yup.string("").required("Categorie is verplicht!"),
        // interests: Yup.array().min(1,"Kies minstens één").required("Kies minstens één."),
-        filesToUpload: Yup.mixed().optional()
+        filesToUpload: Yup.mixed().required()
         .test('fileFormat', 'Enkel jpeg,jpg of png', (files) => {
         for( const file of files)
         {
@@ -52,13 +52,6 @@ export default function FoodItemsPage() {
     const [foodItems, setFoodItems] = useState([]);
     const [foodGroups, setFoodGroups] = useState([]);
     const [showPopup, setShowPopup] = useState(false);
-    const [newItem, setNewItem] = useState({
-        foodName: "",
-        image: "",
-        category: "",
-        unity: "",
-        filesToUpload: []
-    });
     const [itemToDelete, setItemToDelete] = useState( {});
     const [showDeletePopup, setShowDeletePopup] = useState(false, setItemToDelete); // State for delete popup
 
@@ -69,25 +62,26 @@ export default function FoodItemsPage() {
 
 
     useEffect(() => {
-        const fetchFoodItems = async () => {
-            try {
-                const response = await axiosInstance.get("/VoedselItems"); //await axiosInstance.get("/FoodInStock");
-                setFoodItems(response.data);
-                // Get vedselgroepen
-                const groepResponse = await axiosInstance.get("/voedselgroep");
-                setFoodGroups(groepResponse.data.sort());
-          //      {setFoodGroups(foodGroups.slice({id: 0, voedselgroepNaam:"Selecteer"}))}
-
-
-            } catch (error) {
-                setError(error.response ? error.response.data : "Failed to fetch food items.");
-            } finally {
-                setLoading(false);
-            }
-        };
-
         fetchFoodItems();
-    }, [], foodItems);
+    }, [] );
+    //
+    const fetchFoodItems = async () => {
+        try {
+            const response = await axiosInstance.get("/VoedselItems"); //await axiosInstance.get("/FoodInStock");
+            setFoodItems(response.data);
+            // Get vedselgroepen
+            const groepResponse = await axiosInstance.get("/voedselgroep");
+            setFoodGroups(groepResponse.data.sort());
+        //      {setFoodGroups(foodGroups.slice({id: 0, voedselgroepNaam:"Selecteer"}))}
+
+
+        } catch (error) {
+            setError(error.response ? error.response.data : "Failed to fetch food items.");
+        } finally {
+            setLoading(false);
+        }
+};
+
     const sortByCategory = () => {
         const sortedItems = [...foodItems].sort((a, b) => a.voedselgroep.voedselgroepNaam
                     .localeCompare(b.voedselgroep.voedselgroepNaam));
@@ -105,65 +99,48 @@ export default function FoodItemsPage() {
     };
 */}
 
-{/*}
-    const sortByStockDate = () => {
-        const sortedItems = [...foodItems].sort((a, b) => new Date(a.stockDate) - new Date(b.stockDate));
-        setFoodItems(sortedItems);
-    };
-*/}
-    const addFoodItem = async (e) => {
-            e.preventDefault();
+const addFoodItem = async (values) => {
             // als geen voedselgroep is gekozen
-                if(newItem.category == ""){
+                if(values.category == ""){
                 // Reset form and close popup
                 setShowPopup(false);
-                setNewItem({
-                    foodName: "",
-                    image: "",
-                    category: "",
-                    unity: "",
-                    filesToUpload:[]
-                     });
+
                 return null;
             }
-            const selGroupId = parseInt(newItem.category);
+            const selGroupId = parseInt(values.category);
             const selGroup = foodGroups.find(g => g.id === selGroupId);
             const groupPathElement = selGroup.voedselgroepNaam;
             // Add fooditem
             const foodItemPayload = new FormData(); {
-            foodItemPayload.append("VoedselItemNaam",newItem.foodName);
-            foodItemPayload.append("VoedselItemPath", `${groupPathElement}/${newItem.foodName}`);
-            foodItemPayload.append("Eenheid", newItem.unity);
-            foodItemPayload.append("VoedselgroepId", parseInt(newItem.category));
-            foodItemPayload.append("FotoBestandsnaam", newItem.filesToUpload[0].name);
+            foodItemPayload.append("VoedselItemNaam",values.foodName);
+            foodItemPayload.append("VoedselItemPath", `${groupPathElement}/${values.foodName}`);
+            foodItemPayload.append("Eenheid", values.unity);
+            foodItemPayload.append("VoedselgroepId", parseInt(values.category));
+            foodItemPayload.append("FotoBestandsnaam", values.filesToUpload[0].name);
             foodItemPayload.append("isVerwijderd", 0);
             };
-            for (let i = 0; i < newItem.filesToUpload.length; i++) {
-                foodItemPayload.append("filesToUpload", newItem.filesToUpload[i]); // exact naam matchen
+            for (let i = 0; i < values.filesToUpload.length; i++) {
+                foodItemPayload.append("filesToUpload", values.filesToUpload[i]); // exact naam matchen
             }
  
             try
             {
-            const foodResponse = await axiosInstance.postForm("/voedselitems", foodItemPayload,
+                const foodResponse = await axiosInstance.postForm("/voedselitems", foodItemPayload,
                         { withCredentials: true }
                     );
                 setFoodItems([...foodItems, foodResponse.data]);
         
                 // Reset form and close popup
                 setShowPopup(false);
-                setNewItem({
-                    foodName: "",
-                    image: "",
-                    category: "",
-                    unity: "",
-                    filesToUpload:[]
-
-                });
+  
+               // resetForm();
             } catch(error){
                     console.log(error);
             }
             finally{
-                setShowPopup(false)
+                // Reset form and close popup
+                setShowPopup(false);
+                fetchFoodItems();
             }
 
     };
@@ -173,6 +150,7 @@ export default function FoodItemsPage() {
         try {
             await axiosInstance.delete(`/voedselitems/${item.id}`);
             setShowDeletePopup(false, setItemToDelete({})); // Close the popup
+            fetchFoodItems();
             navigate("/food-items"); // Redirect back to the food items list page
         } catch (error) {
          //   console.error("Failed to delete item:", error);
@@ -182,10 +160,15 @@ export default function FoodItemsPage() {
         return null;
     }
 
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setNewItem({ ...newItem, [name]: value });
-    };
+    const formik = useFormik({
+        initialValues: {
+            foodName: "",
+            filesToUpload: [],
+            unity: "",
+        },
+        validationSchema: validationSchema,
+        onSubmit: async (values, { resetForm }) => addFoodItem(values, { resetForm })
+    });
 
     if (loading) return <div>Loading...</div>;
     if (error) return <div>Error: {error}</div>;
@@ -199,10 +182,7 @@ export default function FoodItemsPage() {
             <div className="buttons-row">
                 <FunctionButton title={"Sorteer op naam"} onClick={sortByName} />
                 <FunctionButton title={"Sorteer op categorie"} onClick={sortByCategory} />
-{/*
-                <FunctionButton title={"Sorteer op vervaldatum"} onClick={sortByExpiryDate} />
-                <FunctionButton title={"Sorteer op datum in"} onClick={sortByStockDate} />
-*/}
+
                 <button className="add-button" onClick={() => setShowPopup(true)}>Voeg een item toe</button>
             </div>
 
@@ -219,7 +199,7 @@ export default function FoodItemsPage() {
                             category={item.voedselgroep.voedselgroepNaam}
                             foodId={item.id}>
 
-                            </FoodContainer>
+                        </FoodContainer>
                         <ButtonDelete
                            key={`delete_${item.id}`}
 
@@ -236,13 +216,15 @@ export default function FoodItemsPage() {
 
 
             {showPopup && (
-                <form method="POST" className="popup" onSubmit={addFoodItem} encType="multipart/form-data">
+                <form method="POST" className="popup" onSubmit={formik.handleSubmit} encType="multipart/form-data">
                     <div className="popup-content">
                         <h2>Voeg een item toe</h2>
-                        <label>
-                            Item naam:
-                            <input type="text" name="foodName" value={newItem.foodName} onChange={handleInputChange} />
-                        </label>
+                        <label>Item naam:</label>
+                            <input type="text" name="foodName" value={formik.values.foodName} onChange={formik.handleChange} />
+                       <div>{(formik.touched.foodName && formik.errors.foodName) 
+                            ? <p style={{color: 'red'}}>{formik.errors.foodName}</p> 
+                            : <p className="hidden"></p>}
+                        </div>
 
                         <label
                             htmlFor="filesToUpload" className="text-blue-400">
@@ -252,16 +234,21 @@ export default function FoodItemsPage() {
                        <input className="text-blue-400"
                             type="file" name="filesToUpload" id="filesToUpload" accept=".jpg,.jpeg,.png"
                             multiple
-                            onChange={(e) => {
-                                setNewItem({ ...newItem, 'filesToUpload': e.currentTarget.files});}
-                            } /> 
-                        <label>
-                            Eenheid:
-                            <input type="text" name="unity" value={newItem.unity} onChange={handleInputChange} />
-                        </label>
-                        <label>
-                            Categorie:
-                            <select name="category" value={newItem.category} onChange={handleInputChange}>
+                            onChange={(e) => 
+                                formik.setFieldValue('filesToUpload', e.currentTarget.files) }
+                        /> 
+                       <div>{(formik.errors.filesToUpload) 
+                                ? <p style={{color: 'red'}}>{formik.errors.filesToUpload}</p> 
+                                : <p className="hidden"></p>}
+                        </div>
+                        <label>Eenheid:</label>
+                            <input type="text" name="unity" value={formik.values.unity} onChange={formik.handleChange} />
+                        <div>{(formik.touched.unity && formik.errors.unity) 
+                                        ? <p style={{color: 'red'}}>{formik.errors.unity}</p> 
+                                        : <p className="hidden"></p>}
+                        </div>
+                        <label>Categorie:
+                            <select name="category" value={formik.values.category} onChange={formik.handleChange}>
                                     <option key="groupOption_0" value="0">Maak je keuze</option>
                                     {foodGroups.map((s)  => (
                                         <option key={s.id} value= {s.id}>
@@ -270,9 +257,16 @@ export default function FoodItemsPage() {
 
                                     ))}
                             </select>
+                            
                         </label>
+                        <div>{(formik.touched.category && formik.errors.category) 
+                            ? <p style={{color: 'red'}}>{formik.errors.category}</p> 
+                            : <p className="hidden"></p>}
+                        </div>
                         <div className="popup-buttons">
-                            <button onClick={() => setShowPopup(false)}>Annuleer</button>
+                            <button onClick={() => {
+                                formik.resetForm();
+                                setShowPopup(false);}}>Annuleer</button>
                             <button type="submit">Voeg toe</button>
                             {/* onClick={addFoodItem} */}
                         </div>

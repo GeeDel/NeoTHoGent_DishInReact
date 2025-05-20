@@ -13,12 +13,15 @@ namespace VoedselVoorraadbeheer.Api.Controllers
     public class VoedselItemsController : ControllerBase
     {
         private readonly IVoedselItemRepository _voedselItemRepository;
+        private readonly IVoedselgroepRepository _voedselgroepRepository;
         private readonly IFileService _fileService;
 
 
-        public VoedselItemsController(IVoedselItemRepository repo, IFileService fileService)
+        public VoedselItemsController(IVoedselItemRepository repo, IFileService fileService,
+                 IVoedselgroepRepository voedselgroepRepository)
         {
             _voedselItemRepository = repo;
+            _voedselgroepRepository= voedselgroepRepository;
             _fileService = fileService;
         }
 
@@ -105,11 +108,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             {
                 return BadRequest("Ongeldige aanvraag");
             }
-            // the data ======================================================================
-            //var body = resultFiles.Result;
-            //
-            //  the image
-          //  mpVoedselItem.filesToUpload = body.Files;         
+            // the data ======================================================================       
             // chech for files
             bool foutBestand =  mpVoedselItem.filesToUpload == null 
                         || mpVoedselItem.filesToUpload.Count() == 0 || mpVoedselItem.filesToUpload.Count() > 1 
@@ -122,7 +121,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             var  host = Request.Host;
             var request = Request.Scheme;
             
-            var existingVoedselgroep = await _voedselItemRepository.GetByIdAsync(mpVoedselItem.VoedselgroepId);
+            var existingVoedselgroep = await _voedselgroepRepository.GetVoedselgroepById(mpVoedselItem.VoedselgroepId);
             if (!existingVoedselgroep.Success)
             {
                 return BadRequest(new { Message = "Ongeldige voedselgroep (Id: {voedselItem.VoedselgroepId})." });

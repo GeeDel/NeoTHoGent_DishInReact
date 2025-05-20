@@ -9,24 +9,19 @@ import { useFormik } from "formik";
 export default function ManagingPage() {
   const [foodGroupData, setFoodGroupData] = useState([]); // State to hold product data
   const [showPopup, setShowPopup] = useState(false);
-  const [newGroup, setNewGroup] = useState({
-          groupName: "",
-      });
 
   const [loading, setLoading] = useState(true); // State to handle loading state
   const [error, setError] = useState(null); // State to handle potential errors
-
-  // Yup validation
-  const validationSchema = Yup.object().shape({
-        foodName: Yup.string().required("Naam voor item is verplicht!"),
-    });
-
-
+  
   useEffect(() => {
+    fetchGroupes();
+  }, []);
+
+  const fetchGroupes = async () =>  {
     axiosInstance
-      .get("/voedselgroep") // Check your actual endpoint
+      .get("/voedselgroep")
       .then((response) => {
-        setFoodGroupData(response.data); // Directly use response.data
+        setFoodGroupData(response.data);
         setLoading(false);
       })
       .catch((error) => {
@@ -34,13 +29,12 @@ export default function ManagingPage() {
         setError("Failed to fetch foodgroups. Please try again later.");
         setLoading(false);
       });
-  }, []);
-
-    // post form
-    const createGroup = async (e) => {
-      e.preventDefault();
+  };
+      // post form
+    const createGroup = async (values) => {
+      //e.preventDefault();
       const groupToCreate = new FormData();
-      groupToCreate.append("VoedselgroepNaam",newGroup.groupName),
+      groupToCreate.append("VoedselgroepNaam",values.groupName),
       groupToCreate.append("isVerwijderd", 0);
 
       try{
@@ -49,20 +43,24 @@ export default function ManagingPage() {
           "/voedselgroep",groupToCreate,
            { withCredentials: true  }
         );
+        fetchGroupes();
       } catch(error) {
         console.error("Error creating group:", error);    
       }
       finally{
         setShowPopup(false);
-        setNewGroup("");
       }
     };
 
-
-  const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setNewGroup({ ...newGroup, [name]: value });
-    };
+// formik
+    // Yup validation
+  const validationSchema = Yup.object().shape({
+        groupName: Yup.string().required("Naam voor categorie is verplicht!"),
+    });
+  const formik = useFormik({
+    initialValues: {groupName: ""},
+    validationSchema: validationSchema,
+    onSubmit: async (values) => createGroup(values)});
 
   if (loading) {
     return <div>Loading...</div>;
@@ -97,24 +95,23 @@ export default function ManagingPage() {
           <FunctionButton title="< Terug" isBackButton={true} />
       </div>
       {showPopup && (
-          <form className="popup" onSubmit={createGroup}>    {/* className="popup"  */}
+          <form className="popup" onSubmit={formik.handleSubmit}>
               <div className="popup-content">
                   <h2>Voeg een categorie toe</h2>
-                  <label>
-                      Naam:
-                      <input type="text" name="groupName" value={newGroup.groupName} placeholder="Naam voor de categorie"
-                      onChange={handleInputChange}
+                  <label>Naam:</label>
+                      
+                      <input type="text" name="groupName" value={formik.values.groupName} placeholder="Naam voor de categorie"
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
                        />
-                       {/*
-                      className=  "px-4 py-2 block rounded-md border  border-spacing-2"
-                      style= {{color: formik.touched.groupName && formik.errors.groupName
-                                 ? `::placeholder{color:red}` : `::placeholder {color:black}`}}   */}
+                      <div>{(formik.touched.groupName && formik.errors.groupName) 
+                            ? <p style={{color: 'red'}}>{formik.errors.groupName}</p> 
+                            : <p className="hidden"></p>}
+                      </div>
 
-                  </label>
                   <div className="popup-buttons">
                       <button onClick={() => setShowPopup(false)}>Annuleer</button>
                       <button type="submit">Voeg toe</button>
-                 {/*} <button onClick={createGroup}>Voeg toe</button>  <button type="submit">Voeg toe</button>  */}
 
                   </div>
               </div>
