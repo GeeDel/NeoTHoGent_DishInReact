@@ -13,12 +13,15 @@ namespace VoedselVoorraadbeheer.Api.Controllers
     public class VoedselItemsController : ControllerBase
     {
         private readonly IVoedselItemRepository _voedselItemRepository;
+        private readonly IVoedselgroepRepository _voedselgroepRepository;
         private readonly IFileService _fileService;
 
 
-        public VoedselItemsController(IVoedselItemRepository repo, IFileService fileService)
+        public VoedselItemsController(IVoedselItemRepository repo, IFileService fileService,
+                 IVoedselgroepRepository voedselgroepRepository)
         {
             _voedselItemRepository = repo;
+            _voedselgroepRepository= voedselgroepRepository;
             _fileService = fileService;
         }
 
@@ -93,14 +96,19 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<VoedselItemResponseModel>> AddVoedselItemAsync([FromBody] VoedselItemMultipartRequestModel mpVoedselItem)
+        public async Task<ActionResult<VoedselItemResponseModel>> AddVoedselItemAsync([FromForm] VoedselItemMultipartRequestModel mpVoedselItem)
         {
             
             if (mpVoedselItem == null)
             {
                 return BadRequest(new { Message = "Ongeldige invoer." });
             }
-
+            var resultFiles = Request.ReadFormAsync();
+            if (! resultFiles.IsCompletedSuccessfully)
+            {
+                return BadRequest("Ongeldige aanvraag");
+            }
+            // the data ======================================================================       
             // chech for files
             bool foutBestand =  mpVoedselItem.filesToUpload == null 
                         || mpVoedselItem.filesToUpload.Count() == 0 || mpVoedselItem.filesToUpload.Count() > 1 
@@ -113,8 +121,8 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             var  host = Request.Host;
             var request = Request.Scheme;
             
-            var existingVoedselgroep = await _voedselItemRepository.GetByIdAsync(mpVoedselItem.VoedselgroepId);
-            if (existingVoedselgroep == null)
+            var existingVoedselgroep = await _voedselgroepRepository.GetVoedselgroepById(mpVoedselItem.VoedselgroepId);
+            if (!existingVoedselgroep.Success)
             {
                 return BadRequest(new { Message = "Ongeldige voedselgroep (Id: {voedselItem.VoedselgroepId})." });
             }
@@ -184,7 +192,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
                 return BadRequest(new { Message = "Ongeldige invoer." });
             }
 
-            // chech for files
+            // check for files
             bool foutBestand =  mpVoedselItem.filesToUpload == null || mpVoedselItem.filesToUpload.Count() == 0 || mpVoedselItem.filesToUpload.Count() > 1 
                          || !mpVoedselItem.filesToUpload.Any(f => f.ContentType.Contains("image/"));
             if (foutBestand)

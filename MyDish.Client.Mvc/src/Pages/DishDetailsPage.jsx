@@ -47,7 +47,6 @@ export default function DishDetailsPage() {
     if (error) {
         return <div>{error}</div>;
     }
-const x = dish;
     return (
         <div className="dashboard">
             <div>

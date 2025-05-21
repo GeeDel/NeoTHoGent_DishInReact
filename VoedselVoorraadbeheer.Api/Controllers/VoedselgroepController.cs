@@ -43,7 +43,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<VoedselgroepResponseModel>> AddVoedselgroep([FromBody] VoedselgroepRequestModel voedselgroepRequest)
+        public async Task<ActionResult<VoedselgroepResponseModel>> AddVoedselgroep([FromForm] VoedselgroepRequestModel voedselgroepRequest)
         {
             VoedselgroepDto nieuweVoedselgroep = new VoedselgroepDto{
              VoedselgroepNaam = voedselgroepRequest.VoedselgroepNaam,

@@ -199,6 +199,18 @@ export default function FoodDetailsPage() {
                     </div>
                 </div>
             )}
+
+            {showDeletePopup && (
+                <div className="popup">
+                    <div className="popup-content">
+                        <h2>Weet je zeker dat je  wil wissen?</h2>
+                        <div className="popup-buttons">
+                            <button onClick={handleDelete}>Wis</button>
+                            <button onClick={() => setShowDeletePopup(false)}>Annuleer</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
