@@ -43,7 +43,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
         // POST: api/Ingrediënten
         [HttpPost]
-        public async Task<ActionResult<GerechtIngredient>> Create(GerechtIngredientRequestModel newIngrediëntRequest)
+        public async Task<ActionResult<GerechtIngredient>> Create([FromForm] GerechtIngredientRequestModel newIngrediëntRequest)
         {
             // Controleer of de waarde niet negatief is
             if (newIngrediëntRequest.Hoeveelheid <= 0)

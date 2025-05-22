@@ -72,8 +72,6 @@ export default function FoodItemsPage() {
             // Get vedselgroepen
             const groepResponse = await axiosInstance.get("/voedselgroep");
             setFoodGroups(groepResponse.data.sort());
-        //      {setFoodGroups(foodGroups.slice({id: 0, voedselgroepNaam:"Selecteer"}))}
-
 
         } catch (error) {
             setError(error.response ? error.response.data : "Failed to fetch food items.");
