@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { RiDeleteBinLine } from "react-icons/ri";
 
 //function FoodContainer( {foodId, foodName, expiryDate, stockDate, image, category, quantity} ) {
-    function FoodContainer( {foodId, foodName, image, expiryDate, stockDate, category, quantity, measure, enough} ) {
+    function FoodContainer( {foodId, foodName, image, expiryDate, stockDate, category, 
+        quantity, measure, enough,
+        foodcontainerClass, onFoodContainerClick} ) {
 
     const navigate = useNavigate();
 
@@ -18,8 +20,8 @@ import { RiDeleteBinLine } from "react-icons/ri";
 
     return (
         <div
-            className="food-container"
-            onClick={() => navigate(`/food-detail/${foodId}`)}  // Use foodId for the API call
+            className={foodcontainerClass}  //"food-container"
+            onClick={(e) => onFoodContainerClick(e)}  // Use foodId for the API call
             key={foodId}
         >
             {image != null ? (<img className="food-img" src={image} alt={foodName} />) : null}

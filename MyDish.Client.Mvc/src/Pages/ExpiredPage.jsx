@@ -83,6 +83,8 @@ export default function ExpiredPage() {
                                 image={item.photoLink}
                                 foodId={item.id}
                                 category={item.foodGroupName}
+                                foodcontainerClass="food-container"
+                                onFoodContainerClick={null}
                             />
                         ))
                     ) : (

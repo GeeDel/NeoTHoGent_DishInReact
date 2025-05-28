@@ -19,7 +19,7 @@ public class VoedselVoorraadRepository : IVoedselVoorraadRepository
         {
             return new VoedselVoorraadDto
             {
-                VoedselId = voorraad.VoedselItemId,
+                Id = voorraad.Id,
                 VoedselNaam = voorraad.VoedselItem.VoedselItemNaam,
                 Hoeveelheid = voorraad.Hoeveelheid,
                 Houdbaarheidsdatum = voorraad.Houdbaarheidsdatum,

@@ -48,8 +48,8 @@ export default function DishesPage() {
             <DishContainer
               key={item.id}
               dishName={item.gerechtNaam}   
-              image={item.fotoBestandsnaam}   //item.photoLink
-              dishId={item.id} //dish id's are not foodinstock id's
+              image={item.fotoBestandsnaam}  
+              dishId={item.id}
             />
           ))
         ) : (

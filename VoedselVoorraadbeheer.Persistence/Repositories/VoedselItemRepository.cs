@@ -40,7 +40,7 @@ public class VoedselItemRepository : IVoedselItemRepository
                         IsVerwijderd = v.IsVerwijderd,
                     },
                     VoedselVoorraad = v.VoedselVoorraad.Select(  v =>  new VoedselItemVoedselVoorraadDto{
-                        VoedselId = v.Id,
+                        Id = v.Id,
                         DatumInVoorraad = v.DatumInVoorraad,
                         Houdbaarheidsdatum = v.Houdbaarheidsdatum,
                         Hoeveelheid = v.Hoeveelheid,
@@ -101,7 +101,7 @@ public class VoedselItemRepository : IVoedselItemRepository
                         IsVerwijderd = v.IsVerwijderd,
                     },
                     VoedselVoorraad = v.VoedselVoorraad.Select(  v =>  new VoedselItemVoedselVoorraadDto{
-                        VoedselId = v.Id,
+                        Id = v.Id,
                         DatumInVoorraad = v.DatumInVoorraad,
                         Houdbaarheidsdatum = v.Houdbaarheidsdatum,
                         Hoeveelheid = v.Hoeveelheid,
@@ -148,7 +148,7 @@ public class VoedselItemRepository : IVoedselItemRepository
             bool heeftGekoppeldeVoedsel = _context.VoedselVoorraad.Any(v => v.VoedselItemId == id);
             if (heeftGekoppeldeVoedsel)
             {
-                resultModel.Errors.Add($"Het item met Id {id} kan niet worden verwijderd: gekoppeld aan items voorraad.");
+                resultModel.Errors.Add($"Het item met Id {id}  - {voedselItem.VoedselItemNaam} kan niet worden verwijderd: gekoppeld aan items voorraad.");
                 return resultModel;
             }
 

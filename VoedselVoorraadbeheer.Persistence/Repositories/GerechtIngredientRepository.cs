@@ -51,7 +51,7 @@ public class GerechtIngredientRepository : IGerechtIngredientRepository
                             }).ToList(),
                             VoedselVoorraad = gi.VoedselItem.VoedselVoorraad.Select( vv => new VoedselItemVoedselVoorraadDto
                             {
-                                VoedselId = vv.Id,
+                                Id = vv.Id,
                                 DatumInVoorraad = vv.DatumInVoorraad,
                                 Houdbaarheidsdatum = vv.Houdbaarheidsdatum,
                                 Hoeveelheid = vv.Hoeveelheid,
@@ -110,7 +110,7 @@ public class GerechtIngredientRepository : IGerechtIngredientRepository
                         }).ToList(),
                         VoedselVoorraad = gi.VoedselItem.VoedselVoorraad.Select( vv => new VoedselItemVoedselVoorraadDto
                         {
-                            VoedselId = vv.Id,
+                            Id = vv.Id,
                             DatumInVoorraad = vv.DatumInVoorraad,
                             Houdbaarheidsdatum = vv.Houdbaarheidsdatum,
                             Hoeveelheid = vv.Hoeveelheid,

@@ -80,6 +80,8 @@ const MainDashboard = () => {
                                 category={foodGroupName}
                                 quantity={quantity}
                                 stockDate={stockDate}
+                                foodcontainerClass="food-container"
+                               onFoodContainerClick={null}
                             />
                         );
                     })

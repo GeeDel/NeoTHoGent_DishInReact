@@ -80,7 +80,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             if (!deleteResult.Success){
                 return BadRequest(deleteResult.Errors);
             }
-            var deleteBericht = $"Gerecht verwijderd: {id} - {voedselItemResult.Data.VoedselItemNaam}";
+            var deleteBericht = $"Item verwijderd: {id} - {voedselItemResult.Data.VoedselItemNaam}";
 
             if (voedselItemResult.Data.FotoBestandsnaam != null)
             {

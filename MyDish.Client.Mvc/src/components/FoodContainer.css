@@ -11,17 +11,37 @@
     transition: transform 0.3s;
 }
 
+.food-containerbanner {
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    width: 10vw;
+    padding: 8px;
+    text-align: left;
+    transition: transform 0.3s;
+}
+
+
 .food-img {
     width: 100%;
     height: auto;
     border-radius: 15px;
 }
 
+food-item-img{
+    width: 100%;
+    height: auto;
+    border-radius: 15px;  
+}
 /* Hover effect for food container */
 .food-container:hover {
     transform: scale(1.05);
     background-color: #FFBD58;
 }
+.food-containerbanner:hover {
+    transform: scale(1.05);
+    background-color: red;
+}
+
 
 /* Food container text */
 .food-container h4 {
@@ -30,12 +50,26 @@
     margin-bottom: 10px;
 }
 
+.food-containerbanner h4 {
+    font-size: 8px;
+    color: #333;
+    margin-bottom: 2px;
+}
+
 .food-container p {
     font-size: 14px;
     color: #666;
     line-height: 5px;
     padding: 3px;
 }
+
+.food-containerbanner p {
+    font-size: 6px;
+    color: #666;
+    line-height: 1px;
+    padding: 2px;
+}
+
 
 a {
     text-decoration: none;

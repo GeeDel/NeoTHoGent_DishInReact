@@ -77,7 +77,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
 
         [HttpPost]
-        public async Task<ActionResult<VoedselVoorraad>> AddVoedselAsync([FromBody] VoorraadRequestModel voorraadRequest)
+        public async Task<ActionResult<VoedselVoorraad>> AddVoedselAsync([FromForm] VoorraadRequestModel voorraadRequest)
         {
             if (voorraadRequest.Hoeveelheid <= 0)
             {

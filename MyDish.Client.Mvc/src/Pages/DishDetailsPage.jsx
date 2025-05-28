@@ -33,7 +33,7 @@ export default function DishDetailsPage() {
     });
     //
 
-       useEffect ( () => {
+    useEffect ( () => {
         getDishAndFoodDetails();
     } , [ingredienten]);
     
@@ -151,6 +151,8 @@ export default function DishDetailsPage() {
                                 measure={gig.eenheid}
                                 category={gig.voedselItem.voedselgroep.voedselgroepNaam}
                                 enough= {gig.hoeveelheid <= gig.voedselItem.voedselVoorraad[0]?.hoeveelheid}
+                                foodcontainerClass="food-container"
+                                onFoodContainerClick={null}
                             />
                             <ButtonDelete
                             key={`delete_${gig.id}`}
@@ -169,7 +171,8 @@ export default function DishDetailsPage() {
             </div>           
 
             {showForm && (
-                <form method="POST" className="popup-content" onSubmit={formik.handleSubmit}>
+                <form method="POST" className="popup" onSubmit={formik.handleSubmit}>
+                  <div className='popup-content'>
                     <label>Hoeveelheid:</label>
                     <input type="text" name="quantity" value={formik.values.quantity} onChange={formik.handleChange} />
                     <div>{(formik.touched.quantity && formik.errors.quantity) 
@@ -191,14 +194,14 @@ export default function DishDetailsPage() {
                     <div>{(formik.touched.item && formik.errors.item) 
                         ? <p style={{color: 'red'}}>{formik.errors.category}</p> 
                         : <p className="hidden"></p>}
-                        </div>
+                    </div>
                     <div className="popup-buttons">
                         <button onClick={() => {
                             formik.resetForm();
                             setShowForm(false);}}>Annuleer</button>
                         <button type="submit">Voeg toe</button>
                     </div>
-
+                   </div>
                 </form>
             )}
             <div>

@@ -19,7 +19,7 @@ function Sidebar() {
         { icon: <LuLeaf />, text: 'Food Items', path: '/food-items' },
         { icon: <BiDish />, text: 'Dishes', path: 'dishes' },
         { icon: <FaRegCalendarTimes />, text: 'Vervallen', path: '/expired' },
-        { icon: <MdFoodBank />, text: 'Producten', path: '/products'},
+        { icon: <MdFoodBank />, text: 'Voorraad', path: '/products'},
         { icon: <MdOutlineManageAccounts/>, text: 'Beheer', path: '/managing'}
         //{ icon: <FiLogOut />, text: 'Account', path: '/account' }
     ];

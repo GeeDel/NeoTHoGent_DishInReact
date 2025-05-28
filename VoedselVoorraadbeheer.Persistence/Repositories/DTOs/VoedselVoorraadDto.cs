@@ -4,7 +4,7 @@ namespace VoedselVoorraadbeheer.Persistence.Repositories.DTOs;
 
 public class VoedselVoorraadDto
 {
-        public int VoedselId { get; set; }
+        public int Id { get; set; }
         public string VoedselNaam { get; set; }
         public decimal Hoeveelheid { get; set; }
         public DateTime Houdbaarheidsdatum { get; set; }

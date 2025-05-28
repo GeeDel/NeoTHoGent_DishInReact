@@ -53,6 +53,24 @@
     flex-wrap: wrap; /* Wrap items to the next line when needed */
     padding-bottom: 20px;
 }
+/* Food Containers */
+.food-containerbanners {
+    display: flex;
+    justify-content: flex-start;
+    gap: 2px;
+    flex-wrap: nowrap; /* on't wrap items to the next line */
+    padding-bottom: 5px;
+    background-color: wheat;
+}
+
+.food-container img{
+    width: 100% ;
+}
+
+.food-containerbanners img{
+    height: 5vw ;
+    width: 5vw;
+}
 
 .food-container {
     flex: 0 0 1; /* 25% width minus gap */
@@ -67,6 +85,12 @@
 
 .food-container:hover {
     transform: scale(1.05); /* Slight zoom effect on hover */
+}
+
+.food-containerbanner:hover {
+    transform: scale(1.05); /* Slight zoom effect on hover */
+    background-color: red;
+
 }
 
 /* Medium screens (tablets) */

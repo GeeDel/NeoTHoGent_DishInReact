@@ -73,8 +73,8 @@ export default function FoodItemsPage() {
             const groepResponse = await axiosInstance.get("/voedselgroep");
             setFoodGroups(groepResponse.data.sort());
 
-        } catch (error) {
-            setError(error.response ? error.response.data : "Failed to fetch food items.");
+        } catch (e) {
+            setError(e.response ? e.response.data : "Failed to fetch food items.");
         } finally {
             setLoading(false);
         }
@@ -98,8 +98,10 @@ export default function FoodItemsPage() {
 */}
 
 const addFoodItem = async (values) => {
+            // 
+            setError(null);
             // als geen voedselgroep is gekozen
-                if(values.category == ""){
+            if(values.category == ""){
                 // Reset form and close popup
                 setShowPopup(false);
 
@@ -132,8 +134,8 @@ const addFoodItem = async (values) => {
                 setShowPopup(false);
   
                // resetForm();
-            } catch(error){
-                    console.log(error);
+            } catch(e){
+                    console.log(e);
             }
             finally{
                 // Reset form and close popup
@@ -143,19 +145,27 @@ const addFoodItem = async (values) => {
 
     };
     
+
     const handleDelete= async (e, item) => {
         e.stopPropagation;
         try {
             await axiosInstance.delete(`/voedselitems/${item.id}`);
+            setFoodItems([...foodItems.filter(fi => fi.id !== item.id)]);
             setShowDeletePopup(false, setItemToDelete({})); // Close the popup
+        } catch (e) {
+            console.log("Failed to delete item:", e.response.data[0]);
+            try 
+            {
+            setError(e.response.data[0]);
+            }catch(fout)
+            {
+                console.log(fout);
+            }
             fetchFoodItems();
-            navigate("/food-items"); // Redirect back to the food items list page
-        } catch (error) {
-         //   console.error("Failed to delete item:", error);
             setShowDeletePopup(false);
-            navigate("/not-found");
-        }
-        return null;
+            // navigate("/food-items");
+        } 
+        // return null;
     }
 
     const formik = useFormik({
@@ -169,7 +179,6 @@ const addFoodItem = async (values) => {
     });
 
     if (loading) return <div>Loading...</div>;
-    if (error) return <div>Error: {error}</div>;
     // fo
     return (
         <div className="dashboard">
@@ -183,7 +192,11 @@ const addFoodItem = async (values) => {
 
                 <button className="add-button" onClick={() => setShowPopup(true)}>Voeg een item toe</button>
             </div>
-
+            {/*-- fout bij wissen    */}
+            <div>{(error) 
+                ? <p style={{color: 'red'}}>{error}</p> 
+                : <p className="hidden"></p>}
+            </div>
             <div className="food-containers">
                 {foodItems.length > 0 ? (
                     foodItems.map((item) => (
@@ -195,9 +208,13 @@ const addFoodItem = async (values) => {
                             measure={item.eenheid}
                             voedselgroepId={item.voedselgroepId}
                             category={item.voedselgroep.voedselgroepNaam}
-                            foodId={item.id}>
+                            foodId={item.id}
+                            foodcontainerClass="food-container"
+                            onFoodContainerClick={null}
+                        >
 
                         </FoodContainer>
+
                         <ButtonDelete
                            key={`delete_${item.id}`}
 
@@ -205,13 +222,14 @@ const addFoodItem = async (values) => {
                                 <RiDeleteBinLine />                           
                          </ButtonDelete>
                         </div>
+                        
 
                     ))
                 ) : (
                     <p>Geen voedselitems gevonden.</p>
                 )}
-            </div>
 
+            </div>
 
             {showPopup && (
                 <form method="POST" className="popup" onSubmit={formik.handleSubmit} encType="multipart/form-data">
@@ -261,12 +279,13 @@ const addFoodItem = async (values) => {
                             ? <p style={{color: 'red'}}>{formik.errors.category}</p> 
                             : <p className="hidden"></p>}
                         </div>
+
                         <div className="popup-buttons">
                             <button onClick={() => {
                                 formik.resetForm();
-                                setShowPopup(false);}}>Annuleer</button>
+                                setShowPopup(false);
+                                setError(null); }}>Annuleer</button>
                             <button type="submit">Voeg toe</button>
-                            {/* onClick={addFoodItem} */}
                         </div>
                     </div>
                 </form>
@@ -276,9 +295,13 @@ const addFoodItem = async (values) => {
                 <div className="popup">
                     <div className="popup-content">
                         <h2>Weet je zeker dat je {itemToDelete.voedselItemNaam} ( eenheid: {itemToDelete.eenheid}) wil wissen?</h2>
+
                         <div className="popup-buttons">
                             <button onClick={(e) => handleDelete(e,itemToDelete)}>Wis</button>
-                            <button onClick={() => setShowDeletePopup(false)}>Nee</button>
+                            <button onClick={() => {
+                                setShowDeletePopup(false);
+                                setError(null);
+                                } }>Nee</button>
                         </div>
                     </div>
                 </div>
