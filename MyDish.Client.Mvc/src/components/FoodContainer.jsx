@@ -1,6 +1,5 @@
 import './FoodContainer.css';
 import { useNavigate } from "react-router-dom";
-import { RiDeleteBinLine } from "react-icons/ri";
 
 //function FoodContainer( {foodId, foodName, expiryDate, stockDate, image, category, quantity} ) {
     function FoodContainer( {foodId, foodName, image, expiryDate, stockDate, category, 

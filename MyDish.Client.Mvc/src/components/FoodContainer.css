@@ -9,6 +9,7 @@
     padding: 20px;
     text-align: left;
     transition: transform 0.3s;
+    position: relative;
 }
 
 .food-containerbanner {
@@ -80,3 +81,4 @@ a:hover {
     text-decoration: none; /* Prevent underline on hover */
     color: #000; /* Change the color if you want */
 }
+

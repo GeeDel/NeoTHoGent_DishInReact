@@ -7,9 +7,10 @@ import { useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 //
-
 import ButtonDelete from "../components/ButtonDelete.jsx";
+import ButtonDish from "../components/ButtonDish.jsx";
 import { RiDeleteBinLine } from "react-icons/ri";
+import { BiDish } from "react-icons/bi";
 
 export default function FoodItemsPage() {
     // file upload
@@ -51,10 +52,12 @@ export default function FoodItemsPage() {
     //
     const [foodItems, setFoodItems] = useState([]);
     const [foodGroups, setFoodGroups] = useState([]);
+    const [footItemsDishes, setFootItemsDishes] = useState([]);
     const [showPopup, setShowPopup] = useState(false);
     const [itemToDelete, setItemToDelete] = useState( {});
     const [showDeletePopup, setShowDeletePopup] = useState(false, setItemToDelete); // State for delete popup
-
+    const [itemForDishes, setItemForDishes] = useState({});
+    const [showDishesPopup, setShowDishesPopup] = useState(false, setItemForDishes);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     //
@@ -168,6 +171,20 @@ const addFoodItem = async (values) => {
         // return null;
     }
 
+    const handleShowDishes = async (e, item) => {
+        try {
+            const response = await axiosInstance.get(`/VoedselVoorraad/GerechtenMetVoedselItem/${item.id}`);
+            setFootItemsDishes(response.data);
+
+        } catch (e) {
+            setError(e.response ? e.response.data : "Failed to fetch dishes for fooditem.");
+            setShowDishesPopup(false);
+        } finally {
+            setLoading(false);
+        }
+
+    }
+
     const formik = useFormik({
         initialValues: {
             foodName: "",
@@ -221,9 +238,12 @@ const addFoodItem = async (values) => {
                             onClick={(e) => setShowDeletePopup(e, true, setItemToDelete(item))}>
                                 <RiDeleteBinLine />                           
                          </ButtonDelete>
+                         <ButtonDish
+                            key={`showDish${item.id}`}
+                            onClick={(e) => setShowDishesPopup(e, true, setItemForDishes(item))}
+                         > <BiDish />
+                        </ButtonDish>
                         </div>
-                        
-
                     ))
                 ) : (
                     <p>Geen voedselitems gevonden.</p>
@@ -306,6 +326,40 @@ const addFoodItem = async (values) => {
                     </div>
                 </div>
             )}
+
+            {showDishesPopup && (
+                <div className="popup">
+                    <div className="popup-content">
+                        <h2>Gerechten tonen met {itemForDishes.voedselItemNaam} ( eenheid: {itemForDishes.eenheid})?</h2>
+
+                        <div className="popup-buttons">
+                            { footItemsDishes &&
+                            <button 
+                            onClick={(e) => handleShowDishes(e,itemForDishes)}>Ja</button>
+                            }
+                            <button onClick={() => {
+                                setShowDishesPopup(false);
+                                setError(null);
+                                } }>Nee</button>
+                        <div>
+                        { footItemsDishes && (
+                            footItemsDishes.map((i) =>
+                                <div key={`dishWithItem_${i.gerechtId}`}>
+                                    <p>
+                                <a href={`/#/dish/${i.gerechtId}`}>{i.naam}</a>
+                                </p>
+                                </div>
+                                )
+                            )
+                         }
+                         </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+
+
         </div>
     );
 }

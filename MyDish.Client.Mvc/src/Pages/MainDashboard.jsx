@@ -57,7 +57,7 @@ const MainDashboard = () => {
 
     return (
         <div className="dashboard">
-            <Heading pagename="Dashboard" subheading="Food products expiring within a week" />
+            <Heading pagename="Dashboard" subheading="Gerechten" />
 
             <div className="buttons-row">
                 <FunctionButton title={"All food in stock"} onClick={() => navigate("/food-items")} />

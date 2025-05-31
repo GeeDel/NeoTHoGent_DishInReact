@@ -16,7 +16,9 @@ public interface IVoedselVoorraadRepository
         Task<IEnumerable<VoedselVoorraadDto>> GetAllVervallijstAsync();
         Task<decimal> GetVoedselInVoorraadAsync(int voedselItemId);
         Task<IEnumerable<VoedselVoorraadDto>> GetTop5VoorraadBijnaVervalAsync();
-        Task<IEnumerable<MaakGerechtDto>> GetGerechtenMetTop5VoedselsAsync(IEnumerable<VoedselVoorraadDto> top5Voedsels);
+        // oorspronkelijk Task<IEnumerable<MaakGerechtDto>> GetGerechtenMetTop5VoedselsAsync(IEnumerable<VoedselVoorraadDto> top5Voedsels);
+         Task<IEnumerable<GerechtDto>> GetGerechtenMetTop5VoedselsAsync(IEnumerable<VoedselVoorraadDto> top5Voedsels);
+
         Task<IEnumerable<MaakGerechtDto>> GetGerechtenMetVoedselItemAsync(int voedselItemId);
 
 

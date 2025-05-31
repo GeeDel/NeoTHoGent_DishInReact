@@ -232,7 +232,9 @@ public class VoedselVoorraadRepository : IVoedselVoorraadRepository
             return result;
         }
 
-        public async Task<IEnumerable<MaakGerechtDto>> GetGerechtenMetTop5VoedselsAsync(IEnumerable<VoedselVoorraadDto> top5Voedsels)
+    //oorspronkelijk public async Task<IEnumerable<MaakGerechtDto>> GetGerechtenMetTop5VoedselsAsync(IEnumerable<VoedselVoorraadDto> top5Voedsels)
+    public async Task<IEnumerable<GerechtDto>> GetGerechtenMetTop5VoedselsAsync(IEnumerable<VoedselVoorraadDto> top5Voedsels)
+
         {
             var samengevoegdeVoedsels = top5Voedsels
                 .GroupBy(v => v.VoedselItemId)
@@ -252,51 +254,83 @@ public class VoedselVoorraadRepository : IVoedselVoorraadRepository
                 .Include(g => g.GerechtIngredienten)
                 .ThenInclude(gi => gi.VoedselItem)
                 .Where(g => g.GerechtIngredienten.Any(gi => voedselIds.Contains(gi.VoedselItemId)))
+                .Select(g => new GerechtDto
+                 {
+                    Id = g.Id,
+                    GerechtNaam = g.GerechtNaam,
+                    GerechtPath = g.GerechtPath,
+                    FotoBestandsnaam = g.FotoBestandsnaam,
+                    IsVerwijderd = g.IsVerwijderd,
+                    GerechtIngredienten = g.GerechtIngredienten.Select(gi => new GerechtIngredientDto
+                    {
+                        Id = gi.Id,
+                        Eenheid = gi.Eenheid,
+                        Hoeveelheid = gi.Hoeveelheid,
+                        VoedselItem = gi.VoedselItem == null ? null : new VoedselItemDto
+                        {
+                        Id = gi.VoedselItem.Id,
+                        VoedselItemNaam = gi.VoedselItem.VoedselItemNaam,
+                        VoedselItemPath = gi.VoedselItem.VoedselItemPath,
+                        Eenheid = gi.VoedselItem.Eenheid,
+                        FotoBestandsnaam = gi.VoedselItem.FotoBestandsnaam,
+                        Voedselgroep = gi.VoedselItem.Voedselgroep == null? null 
+                            : new VoedselgroepDto{
+                                 Id = gi.VoedselItem.Voedselgroep.Id,
+                                 VoedselgroepNaam = gi.VoedselItem.Voedselgroep.VoedselgroepNaam
+                            }
+                        }
+                    }).ToList()
+                })
                 .ToListAsync();
 
 
-            var result = new List<MaakGerechtDto>();
+            // oorspronkelijk var result = new List<MaakGerechtDto>();
+            var result = new List<GerechtDto>();
 
-            foreach (var gerecht in gerechten)
+        foreach (var gerecht in gerechten)
+        {
+            int maxAantal = int.MaxValue;
+
+            foreach (var ingredient in gerecht.GerechtIngredienten)
             {
-                int maxAantal = int.MaxValue;
+                var voedselVanTop5Voedsels = samengevoegdeVoedsels
+                    .FirstOrDefault(v => v.VoedselItemId == ingredient.VoedselItem.Id);
 
-                foreach (var ingredient in gerecht.GerechtIngredienten)
+                if (voedselVanTop5Voedsels != null)
                 {
-                    var voedselVanTop5Voedsels = samengevoegdeVoedsels
-                        .FirstOrDefault(v => v.VoedselItemId == ingredient.VoedselItemId);
 
-                    if (voedselVanTop5Voedsels != null)
-                    {
+                    var mogelijkAantal = (int)(voedselVanTop5Voedsels.Hoeveelheid / ingredient.Hoeveelheid);
+                    maxAantal = Math.Min(maxAantal, mogelijkAantal);
 
-                        var mogelijkAantal = (int)(voedselVanTop5Voedsels.Hoeveelheid / ingredient.Hoeveelheid);
-                        maxAantal = Math.Min(maxAantal, mogelijkAantal);
-
-                    }
-                    else
-                    {
-                        var voorraad = await GetVoedselInVoorraadAsync(ingredient.VoedselItemId);
-
-                        if (voorraad <= 0)
-                        {
-                            maxAantal = 0;
-                            break;
-                        }
-
-                        var mogelijkAantal = (int)(voorraad / ingredient.Hoeveelheid);
-                        maxAantal = Math.Min(maxAantal, mogelijkAantal);
-
-                    }
                 }
-
-                result.Add(new MaakGerechtDto
+                else
                 {
-                    GerechtId = gerecht.Id,
-                    Naam = gerecht.GerechtNaam,
-                    MaxAantalTeMaken = maxAantal,
-                    GerechtPath = gerecht.GerechtPath,
-                });
+                    var voorraad = await GetVoedselInVoorraadAsync(ingredient.VoedselItem.Id);
+
+                    if (voorraad <= 0)
+                    {
+                        maxAantal = 0;
+                        break;
+                    }
+
+                    var mogelijkAantal = (int)(voorraad / ingredient.Hoeveelheid);
+                    maxAantal = Math.Min(maxAantal, mogelijkAantal);
+
+                }
             }
+
+            /* Oorspronkelijk           result.Add(new MaakGerechtDto
+            result.Add(new GerechtDto
+            {
+                Id = gerecht.Id,
+                GerechtNaam = gerecht.GerechtNaam,
+                MaxAantalTeMaken = maxAantal,
+                GerechtPath = gerecht.GerechtPath,
+            });
+            */
+            result.Add(gerecht);
+            
+        }
 
             return result;
         }
