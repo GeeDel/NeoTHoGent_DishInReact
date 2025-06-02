@@ -53,23 +53,8 @@
     flex-wrap: wrap; /* Wrap items to the next line when needed */
     padding-bottom: 20px;
 }
-/* Food Containers */
-.food-containerbanners {
-    display: flex;
-    justify-content: flex-start;
-    gap: 2px;
-    flex-wrap: nowrap; /* on't wrap items to the next line */
-    padding-bottom: 5px;
-    background-color: wheat;
-}
-
 .food-container img{
     width: 100% ;
-}
-
-.food-containerbanners img{
-    height: 5vw ;
-    width: 5vw;
 }
 
 .food-container {
@@ -85,12 +70,6 @@
 
 .food-container:hover {
     transform: scale(1.05); /* Slight zoom effect on hover */
-}
-
-.food-containerbanner:hover {
-    transform: scale(1.05); /* Slight zoom effect on hover */
-    background-color: red;
-
 }
 
 /* Medium screens (tablets) */
@@ -183,6 +162,16 @@
     border-radius: 8px;
     width: 400px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.popup-content-elements {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    width: 400px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
 }
 
 .popup-content h2 {

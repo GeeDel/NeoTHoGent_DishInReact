@@ -256,38 +256,6 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         }
         ///////////////////////////////
         ///
-
-        [HttpPost("upload-file")]
-        public async Task<IActionResult> Upload(IFormFile file)
-        {
-            if (file == null || file.Length == 0)
-                return BadRequest("Geen bestand geselecteerd");
-
-            try
-            {
-    
-                var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Afbeeldingen");
-
-                if (!Directory.Exists(uploadsFolder))
-                    Directory.CreateDirectory(uploadsFolder);
-
-                var sanitizedFileName = file.FileName.Replace(" ", "");
-
-                var filePath = Path.Combine(uploadsFolder, sanitizedFileName.ToLower());
-
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await file.CopyToAsync(stream);
-                }
-
-                return Ok(new { Message = "Bestand succesvol geüpload", Path = filePath });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { Message = "Fout bij uploaden", Error = ex.Message });
-            }
-        }
-
         [HttpPost("{gerechtId:int}/Bereid")]
         public async Task<IActionResult> BereidGerecht(int gerechtId, [FromBody] int aantalPorties)
         {
