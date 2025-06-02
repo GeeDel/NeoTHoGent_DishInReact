@@ -11,5 +11,6 @@ VoedselVoorraadbeheer.Persistence/obj
 VoedselVoorraadbeheer.Persistence/Migrations
 MyDish.IdentityServer/bin
 MyDish.IdentityServer/obj
+MyDish.IdentityServer/appsettings.Development.json
 MyDish.Client.Mvc/node_modules
 node_modules

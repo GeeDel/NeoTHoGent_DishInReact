@@ -76,6 +76,23 @@ Het valt sterk te overwegen om ook de opslagmogelijkheden van Azure te gebruiken
 
 Het zou goed zijn aan te vullen met Microsoft Identity om inloggen en authorisatie mogelijk te maken. 
 
+### Probleem: request van react naar dotnet en  Duende IdentityServer 
+- npm i oidc-react
+- npm i oidc-client-ts
+- met --force omwille van dependecies
+- aanpassingen app.js
+import { AuthProvider } from 'oidc-react';
+
+const oidcConfig = {
+  onSignIn: () => {
+    // Redirect?
+  },
+  authority: 'https://oidc.io/oauth',
+  clientId: 'this-is-a-client-id',
+  redirectUri: 'https://my-app.com/',
+};
+
+const Routes = () => (
 
 # Opstartgids
 

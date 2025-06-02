@@ -1,13 +1,14 @@
 ﻿using Duende.IdentityServer.Models;
 
-namespace ResreveIt.IdentityServer;
+namespace MyDish.IdentityServer;
 
 public static class Config
 {
     public static IEnumerable<IdentityResource> IdentityResources =>
         new IdentityResource[]
-        { 
-            new IdentityResources.OpenId()
+        {
+            new IdentityResources.OpenId(),
+            new IdentityResources.Profile()
         };
 
     public static IEnumerable<ApiScope> ApiScopes =>
@@ -21,12 +22,20 @@ public static class Config
 
     public static IEnumerable<Client> Clients =>
         new Client[]
-            { 
+            {
                 new Client{
-                    ClientId = "mydish-client",
+                    ClientId = "devtest-client",
                     AllowedGrantTypes = GrantTypes.ClientCredentials,
-                    ClientSecrets = {new Secret("eenGraatGeheim123".Sha256())},
+                    ClientSecrets = {new Secret("eenGrootGeheim123".Sha256())},
                     AllowedScopes = {"voedselvoorraadbeheer.api"}
+                },
+                new Client{
+                    ClientId="react-frontend-client",
+                    AllowedGrantTypes = GrantTypes.ClientCredentials,
+                    ClientSecrets = {new Secret("eenGrootGeheim123".Sha256()) },
+                    AllowedScopes = { "voedselvoorraadbeheer.api" },
+                    // CORS
+                    AllowedCorsOrigins = { "http://localhost:5173" },
                 }
             };
 }

@@ -8,6 +8,9 @@ import { useState, useEffect } from "react";
 import { LuLeaf } from "react-icons/lu"; // Ensure the path is correct
 import { MdOutlineManageAccounts } from "react-icons/md";
 import { NavLink } from 'react-router-dom'; // Use NavLink for active styling
+// IUdentity
+
+// import LoginButton from '../auth/LoginButton';
 
 
 function Sidebar() {
@@ -52,8 +55,11 @@ function Sidebar() {
             <div className="logo-container">
                 <img src={logo} alt="Logo" className="logo" />
             </div>
-
+            {/* co-pilot
+            <LoginButton />
+            */}
             {/* Menu toggle button */}
+
             <div className="menu-toggle" onClick={toggleSidebar}>
                 <FiMenu />
             </div>
@@ -79,6 +85,7 @@ function Sidebar() {
                     </li>
                 ))}
             </ul>
+
         </aside>
     );
 }

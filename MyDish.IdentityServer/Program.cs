@@ -1,4 +1,4 @@
-﻿using ResreveIt.IdentityServer;
+﻿using MyDish.IdentityServer;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()

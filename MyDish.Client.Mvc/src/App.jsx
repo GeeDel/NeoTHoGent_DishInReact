@@ -16,12 +16,19 @@ import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 */
 
+/*
+co-pilot
+voeg Auth toe
+
+*/
 
 const App = () => {
+
+
+
     return (
 
         <div className="App">
-
 
                 <HashRouter>
                     <Sidebar>  </Sidebar>
@@ -37,7 +44,7 @@ const App = () => {
                          {/*   <Route path="/products/:productsId" element={<ProductsPage />} />   */}
 
                     </Routes>
-                </HashRouter>         
+                </HashRouter>
 
         </div>
     );

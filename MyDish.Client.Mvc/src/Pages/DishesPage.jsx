@@ -7,6 +7,9 @@ import FunctionButton from "../components/FunctionButton.jsx";
 import ButtonDelete from "../components/ButtonDelete.jsx";
 import { RiDeleteBinLine } from "react-icons/ri";
 import { useNavigate } from "react-router-dom";
+// identity
+// import { userManager } from '../auth/oidcConfig';
+
 
 
 export default function DishesPage() {
@@ -22,7 +25,20 @@ export default function DishesPage() {
   //
       const fetchDishes = async () => {
       try {
-        const response = await axiosInstance.get(`${endpoint}`); // Adjust endpoint if needed
+
+        /* co-pilotconst user = await userManager.getUser();
+        const token = user?.access;
+        en bij axios get
+                    {
+              headers: {
+              Authorization: `Bearer ${token}`,
+              Credentials: true,
+              }
+            }
+        */
+        const response = await axiosInstance.get(`${endpoint}`,
+           { withCredentials: true }
+        ); 
         setDishData(response.data);
       } catch (error) {
         console.error("Error fetching dishes:", error);
