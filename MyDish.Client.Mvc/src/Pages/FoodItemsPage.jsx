@@ -333,26 +333,24 @@ const addFoodItem = async (values) => {
                         <h2>Gerechten tonen met {itemForDishes.voedselItemNaam} ( eenheid: {itemForDishes.eenheid})?</h2>
 
                         <div className="popup-buttons">
-                            { footItemsDishes &&
+                            { footItemsDishes.length === 0 &&
                             <button 
-                            onClick={(e) => handleShowDishes(e,itemForDishes)}>Ja</button>
+                             onClick={(e) => handleShowDishes(e,itemForDishes)}>Ja
+                            </button>
                             }
-                            <button onClick={() => {
-                                setShowDishesPopup(false);
-                                setError(null);
-                                } }>Nee</button>
-                        <div>
-                        { footItemsDishes && (
-                            footItemsDishes.map((i) =>
-                                <div key={`dishWithItem_${i.gerechtId}`}>
-                                    <p>
-                                <a href={`/#/dish/${i.gerechtId}`}>{i.naam}</a>
-                                </p>
+                            { footItemsDishes && (
+                                footItemsDishes.map((i) =>
+                                <div className=".popup-content-elements" key={`dishWithItem_${i.gerechtId}`}>
+                                 <a key={`dishLink_${i.gerechtId}`} href={`/#/dish/${i.gerechtId}`}>{i.naam}</a>
                                 </div>
                                 )
-                            )
-                         }
-                         </div>
+                                )
+                            }
+                            <button onClick={() => {
+                                setFootItemsDishes([]);
+                                setShowDishesPopup(false);
+                                setError(null);
+                            } }>Nee</button>
                         </div>
                     </div>
                 </div>
