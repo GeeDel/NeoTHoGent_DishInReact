@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VoedselVoorraadbeheer.Api.Models;
@@ -8,6 +9,7 @@ using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 namespace VoedselVoorraadbeheer.Api.Controllers
 {
     [Route("api/[controller]")]
+    [Authorize]
     [ApiController]
     public class VoedselgroepController : ControllerBase
     {

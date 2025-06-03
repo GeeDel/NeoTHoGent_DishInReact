@@ -16,11 +16,6 @@ import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 */
 
-/*
-co-pilot
-voeg Auth toe
-
-*/
 
 const App = () => {
 

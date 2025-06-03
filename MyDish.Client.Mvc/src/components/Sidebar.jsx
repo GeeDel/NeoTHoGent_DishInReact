@@ -55,9 +55,7 @@ function Sidebar() {
             <div className="logo-container">
                 <img src={logo} alt="Logo" className="logo" />
             </div>
-            {/* co-pilot
-            <LoginButton />
-            */}
+
             {/* Menu toggle button */}
 
             <div className="menu-toggle" onClick={toggleSidebar}>

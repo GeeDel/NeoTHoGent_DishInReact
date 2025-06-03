@@ -79,7 +79,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
 
             // chech for files
-            bool foutBestand =  mpGerecht == null ||  mpGerecht.filesToUpload != null 
+            bool foutBestand =  mpGerecht == null ||  mpGerecht.filesToUpload == null 
                     || mpGerecht.filesToUpload.Count() == 0 || mpGerecht.filesToUpload.Count() > 1
                     || !mpGerecht.filesToUpload.Any(f => f.ContentType.Contains("image/"));
             if (foutBestand)
@@ -135,7 +135,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             }
             mpGerecht.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{result.Data.FotoBestandsnaam}";
             mpGerecht.filesToUpload = null;
-            return CreatedAtAction(nameof(GetGerechtById), new { id = nieuw.Id }, mpGerecht);
+            return CreatedAtAction(nameof(GetGerechtById), new { id = nieuw.Id }, nieuw);
         }
 
         // PUT: api/gerechten/{id}
@@ -219,7 +219,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         [HttpDelete("{id:int}")]
         public async Task<ActionResult<Gerecht>> DeleteGerecht(int id)
         {
-            var gerechtResult = await _gerechtenRepository.DeleteGerecht(id);
+            var gerechtResult = await _gerechtenRepository.GetGerechtByIdAsync(id);
             if (!gerechtResult.Success)
             {
                 return NotFound($"Gerecht met ID {id} niet gevonden.");
@@ -258,8 +258,8 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         }
         ///////////////////////////////
         ///
-        [HttpPost("{gerechtId:int}/Bereid")]
-        public async Task<IActionResult> BereidGerecht(int gerechtId, [FromBody] int aantalPorties)
+        [HttpPost("{gerechtId}/Bereid")]
+        public async Task<IActionResult> BereidGerecht(int gerechtId, [FromForm] int aantalPorties)
         {
             try
             {

@@ -11,12 +11,12 @@ export default defineConfig({
     proxy: {
       // Proxy API requests tijdens development
       '/api': {
-        target: 'https://localhost:7298', // Je VoedselVoorraadbeheer API 
+        target: 'https://localhost:7298', // VoedselVoorraadbeheer API 
         changeOrigin: true,
         secure: false
       },
       '/connect': {
-        target: 'https://localhost:5001', // Je IdentityServer URL
+        target: 'https://localhost:5001', // IdentityServer
         changeOrigin: true,
         secure: false
       }

@@ -110,6 +110,21 @@ export default function DishDetailsPage() {
         onSubmit: async (values) => addIngredient(values),
     });
 
+    const maak = async  () => {
+        try {
+            setError(null);
+            // Make x times a dish
+            const preparePayload = new FormData();
+            preparePayload.append("aantalPorties",0);
+            const response = await axiosInstance.post(`/gerechten/1/Bereid`, preparePayload);
+
+        } catch (e) {
+            setError(e.response ? e.response.data : "Failed to fetch dish.");
+           // setShowDishesPopup(false);
+        } finally {
+            setLoading(false);
+        }
+    }
 
     if (loading) {
         return <div>Loading...</div>;
@@ -126,7 +141,9 @@ export default function DishDetailsPage() {
                 <FunctionButton title="< Terug" isBackButton={true} />
             </div>
             <Heading pagename={dish.gerechtNaam} />
-            
+            <div key="buttons-row" className="buttons-row">
+                <FunctionButton key="button-row-1" title={"Maak"} onClick={maak} />
+              </div>
             {/* Dish Image */}
             <img 
                 style={{ borderRadius: '12px', backgroundColor: 'white', padding: '20px' }} 
@@ -163,7 +180,7 @@ export default function DishDetailsPage() {
                     </div>     
                     ))
                 ) : (
-                    <p>Er zijn geen producten beschikbaar voor dit gerecht.</p>
+                    <p>Er zijn geen ingrediënten ingevoerd voor dit gerecht.</p>
                 )}
             </div>
              <div className="buttons-row">
