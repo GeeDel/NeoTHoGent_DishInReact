@@ -18,10 +18,12 @@ import '@fontsource/roboto/700.css';
 
 
 const App = () => {
+
+
+
     return (
 
         <div className="App">
-
 
                 <HashRouter>
                     <Sidebar>  </Sidebar>
@@ -37,7 +39,7 @@ const App = () => {
                          {/*   <Route path="/products/:productsId" element={<ProductsPage />} />   */}
 
                     </Routes>
-                </HashRouter>         
+                </HashRouter>
 
         </div>
     );

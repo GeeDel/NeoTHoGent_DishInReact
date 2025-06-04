@@ -17,7 +17,7 @@ builder.Services.AddDbContext<VoedselVoorraadbeheerContext>(options =>
     );
 // cors.policy
 builder.Services.AddCors(options =>
-    options.AddPolicy( "corsPolicy", policy =>
+    options.AddPolicy("ApiCorsPolicy", policy =>
     {
         policy.WithOrigins("http://localhost:5173")
         .AllowAnyMethod()
@@ -26,6 +26,13 @@ builder.Services.AddCors(options =>
     })
 
 );
+builder.Services.AddAuthentication()
+    .AddJwtBearer(options => 
+    {
+        options.Authority = builder.Configuration["IdentityAuthority"]; 
+        options.TokenValidationParameters.ValidateAudience = false; 
+    });
+builder.Services.AddAuthorization();
 //
 builder.Services.AddControllers();
 //
@@ -38,10 +45,11 @@ builder.Services.AddScoped<IFileService, FileService>();
 //
 var app = builder.Build();
 // 
-app.UseCors("corsPolicy");
+app.UseCors("ApiCorsPolicy");
 //
 if (app.Environment.IsDevelopment())
 {
+    // corsPolicy.AllowAnyOrigin(); // Alleen voor development!
     app.UseDeveloperExceptionPage();
 }
 else
@@ -54,6 +62,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseAuthentication();    
 app.UseAuthorization();
 
 app.MapControllers();

@@ -11,7 +11,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VoedselVoorraadbeheer.Persi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VoedselVoorraadbeheer.Api.Services", "VoedselVoorraadbeheer.Api.Services\VoedselVoorraadbeheer.Api.Services.csproj", "{710901A5-9B0C-4D77-8D88-01365C496CD3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ResreveIt.IdentityServer", "ResreveIt.IdentityServer\ResreveIt.IdentityServer.csproj", "{3F111672-4863-424A-A783-04E03D49397B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyDish.IdentityServer", "MyDish.IdentityServer\MyDish.IdentityServer.csproj", "{3F111672-4863-424A-A783-04E03D49397B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

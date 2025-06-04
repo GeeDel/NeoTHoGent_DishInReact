@@ -340,7 +340,7 @@ const addFoodItem = async (values) => {
                             }
                             { footItemsDishes && (
                                 footItemsDishes.map((i) =>
-                                <div className=".popup-content-elements" key={`dishWithItem_${i.gerechtId}`}>
+                                <div className="popup-content-elements" key={`dishWithItem_${i.gerechtId}`}>
                                  <a key={`dishLink_${i.gerechtId}`} href={`/#/dish/${i.gerechtId}`}>{i.naam}</a>
                                 </div>
                                 )

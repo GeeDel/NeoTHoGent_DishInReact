@@ -20,8 +20,10 @@ export default function DishDetailsPage() {
     //
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+
     //
     const [showForm, setShowForm] = useState(false);
+    const [showFormPrepare, setShowFormPrepare] = useState(false);
     const [ingredientToDelete, setIngredientToDelete] = useState( {});
     const [showDeletePopup, setShowDeletePopup] = useState(false, setIngredientToDelete);
     //
@@ -32,7 +34,10 @@ export default function DishDetailsPage() {
         item: Yup.string("").required("Item is verplicht!"),
     });
     //
-
+    const validationPrepareSchema = Yup.object().shape({
+        quantity: Yup.string().required("Hoeveelheid is verplicht!"),
+    });
+    //
     useEffect ( () => {
         getDishAndFoodDetails();
     } , [ingredienten]);
@@ -109,16 +114,38 @@ export default function DishDetailsPage() {
         validationSchema: validationSchema,
         onSubmit: async (values) => addIngredient(values),
     });
+    const formikPrepare = useFormik({
+        initialValues: {
+            quantity: ""
+        },
+        validationSchema: validationPrepareSchema,
+        onSubmit: async (values) => maak(values),
+    });
 
+
+    const maak = async  (values) => {
+        try {
+            setError(null);
+            // Make x times a dish
+            const preparePayload = new FormData();
+            preparePayload.append("aantalPorties",values.quantity);
+            const response = await axiosInstance.postForm(`/gerechten/${dishId}/Bereid`, preparePayload);
+        } catch (e) {
+            setError(e.response ? e.response.data : "Failed to fetch dish.");
+        } finally {
+            setShowFormPrepare(false);
+            setLoading(false);
+        }
+    }
 
     if (loading) {
         return <div>Loading...</div>;
     }
-
+{/*}
     if (error) {
         return <div>{error}</div>;
     }
-
+*/}
 
     return (
         <div className="dashboard">
@@ -126,7 +153,7 @@ export default function DishDetailsPage() {
                 <FunctionButton title="< Terug" isBackButton={true} />
             </div>
             <Heading pagename={dish.gerechtNaam} />
-            
+
             {/* Dish Image */}
             <img 
                 style={{ borderRadius: '12px', backgroundColor: 'white', padding: '20px' }} 
@@ -134,7 +161,33 @@ export default function DishDetailsPage() {
                 src={dish.fotoBestandsnaam} 
                 alt={`${dish.gerechtNaam}`} 
             />
-        
+            <div key="buttons-row" className="buttons-row">
+                <FunctionButton key="button-row-prepare" title={"Maak x keer"} onClick={() => setShowFormPrepare(true)} />
+             </div>
+            <div>
+                {(error) 
+                ? <p style={{color: 'red'}}>{error}</p> 
+                : <p className="hidden"></p>}
+            </div>
+            {showFormPrepare && (
+                <form method="POST" onSubmit={formikPrepare.handleSubmit}>
+                  <div className='popup-content'>
+                    <label>Hoeveel maaltijden?</label>
+                    <input type="text" name="quantity" value={formikPrepare.values.quantity} onChange={formikPrepare.handleChange} />
+                    <div>{(formikPrepare.touched.quantity && formikPrepare.errors.quantity) 
+                                    ? <p style={{color: 'red'}}>{formikPrepare.errors.quantity}</p> 
+                                    : <p className="hidden"></p>}
+                    </div>
+                        <div className="popup-buttons">
+                        <button onClick={() => {
+                            setError(null);
+                            formikPrepare.resetForm();
+                            setShowFormPrepare(false);}}>Annuleer</button>
+                        <button type="submit">Ok</button>
+                    </div>
+                   </div>
+                </form>
+            )}  
         
             <Heading pagename="" subheading="Ingredienten van het gerecht" />
             {/* Render filtered food items in stock */}
@@ -163,7 +216,7 @@ export default function DishDetailsPage() {
                     </div>     
                     ))
                 ) : (
-                    <p>Er zijn geen producten beschikbaar voor dit gerecht.</p>
+                    <p>Er zijn geen ingrediënten ingevoerd voor dit gerecht.</p>
                 )}
             </div>
              <div className="buttons-row">
@@ -197,6 +250,7 @@ export default function DishDetailsPage() {
                     </div>
                     <div className="popup-buttons">
                         <button onClick={() => {
+                            setError(null);
                             formik.resetForm();
                             setShowForm(false);}}>Annuleer</button>
                         <button type="submit">Voeg toe</button>
