@@ -27,7 +27,7 @@ const App = () => {
 
                 <HashRouter>
                     <Sidebar>  </Sidebar>
-                    <div className="main-content"></div>
+                    <div className="main-content">
                     <Routes>
                             <Route path="/" element={<DishesPage />} />   // origeel MainDashboard
                             <Route path="/food-items" element={<FoodItemsPage />} />
@@ -39,6 +39,7 @@ const App = () => {
                          {/*   <Route path="/products/:productsId" element={<ProductsPage />} />   */}
 
                     </Routes>
+                    </div>
                 </HashRouter>
 
         </div>
