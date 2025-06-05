@@ -77,41 +77,10 @@ Het valt sterk te overwegen om ook de opslagmogelijkheden van Azure te gebruiken
 Het zou goed zijn aan te vullen met Microsoft Identity om inloggen en authorisatie mogelijk te maken. 
 
 ### Probleem: request van react naar dotnet en  Duende IdentityServer 
-- npm i oidc-react
-- npm i oidc-client-ts
-- met --force omwille van dependecies
-- aanpassingen app.js
-import { AuthProvider } from 'oidc-react';
+- de verschillende controllers vragen authorisatie.
+- die gebeurt met een client; de autheticatie wordt via axios toegevoegd aan de header
+- een authenticatie met login en een beveiliging van de web-client zou veel beter zijn en is nodig bij deployment.
 
-const oidcConfig = {
-  onSignIn: () => {
-    // Redirect?
-  },
-  authority: 'https://oidc.io/oauth',
-  clientId: 'this-is-a-client-id',
-  redirectUri: 'https://my-app.com/',
-};
-
-const Routes = () => (
-
-# Opstartgids
-
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
-
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
-
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
-
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
 
 #Appendix: Voedselvoorraad beheer (Nimble-it) 
 
