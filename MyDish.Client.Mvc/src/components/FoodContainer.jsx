@@ -1,10 +1,11 @@
-import './FoodContainer.css';
+import "../components/FoodContainer.css";
 import { useNavigate } from "react-router-dom";
 
 //function FoodContainer( {foodId, foodName, expiryDate, stockDate, image, category, quantity} ) {
     function FoodContainer( {foodId, foodName, image, expiryDate, stockDate, category, 
         quantity, measure, enough,
-        foodcontainerClass, onFoodContainerClick} ) {
+        foodcontainerClass, onFoodContainerClick, children},
+         ) {
 
     const navigate = useNavigate();
 
@@ -38,7 +39,9 @@ import { useNavigate } from "react-router-dom";
 
             <div className={enough ? ('text-green-600') : ('text-red-400') }>{(enough) ? ("Voorradig"): 
                         (quantity != null ? ("Uit stock") : null)}</div> 
-        
+            <div className="food-buttons">
+                {children}
+            </div>
         </div>
     );
 

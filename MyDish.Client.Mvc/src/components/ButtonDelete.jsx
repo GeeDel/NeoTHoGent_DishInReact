@@ -5,10 +5,6 @@ const ButtonDelete = (props) => {
     return (
     <button
       onClick={onClick}
-      position= "absolute"
-      top="5px"
-      right="5px"
-
     >
     {children}
     </button>        )

@@ -53,3 +53,12 @@ a:hover {
     color: #000; /* Change the color if you want */
 }
 
+.food-buttons {
+  position: absolute;
+  display: flex;
+  justify-content: right;
+  align-items: end;
+  gap:10px;
+  margin-bottom: 5px;
+}
+

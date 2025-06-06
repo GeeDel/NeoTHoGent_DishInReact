@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from "react";
+//
+import '../components/FoodContainer.css';
+//
 import FoodContainer from "../components/FoodContainer.jsx";
 import Heading from "../components/Heading.jsx";
 import FunctionButton from "../components/FunctionButton.jsx";
@@ -217,18 +220,6 @@ const addFoodItem = async (values) => {
             <div className="food-containers">
                 {foodItems.length > 0 ? (
                     foodItems.map((item) => (
-                        <div key={`div_${item.id}`}>
-                        <ButtonDelete
-                           key={`delete_${item.id}`}
-
-                            onClick={(e) => setShowDeletePopup(e, true, setItemToDelete(item))}>
-                                <RiDeleteBinLine />                           
-                         </ButtonDelete>
-                         <ButtonDish
-                            key={`showDish${item.id}`}
-                            onClick={(e) => setShowDishesPopup(e, true, setItemForDishes(item))}
-                         > <BiDish />
-                        </ButtonDish>
                         <FoodContainer
                             key={item.id}
                             foodName={item.voedselItemNaam} 
@@ -240,11 +231,17 @@ const addFoodItem = async (values) => {
                             foodcontainerClass="food-container"
                             onFoodContainerClick={null}
                         >
-
-                        </FoodContainer>
-
-
-                        </div>
+                        <ButtonDelete className="button-delete"
+                            key={`delete_${item.id}`}
+                            onClick={(e) => setShowDeletePopup(e, true, setItemToDelete(item))}>
+                                <RiDeleteBinLine />                           
+                         </ButtonDelete>
+                         <ButtonDish
+                            key={`showDish${item.id}`}
+                            onClick={(e) => setShowDishesPopup(e, true, setItemForDishes(item))}
+                         > <BiDish />
+                        </ButtonDish>
+                    </FoodContainer>
                         
                     ))
                 ) : (

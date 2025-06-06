@@ -129,7 +129,7 @@ const addDish = async (values) => {
             setShowDeletePopup(false, setDishToDelete({})); // Close the popup
         } catch (e) {
             console.log("Failed to delete dish:", e.response.data[0]);
-            try 
+            try
             {
             setError(e.response.data[0]);
             }catch(fout)
@@ -138,10 +138,8 @@ const addDish = async (values) => {
             }
             fetchDishes();
             setShowDeletePopup(false);
-            // navigate("/food-items");
         } 
  }
-
     const formik = useFormik({
         initialValues: {
             dishName: "",
@@ -176,22 +174,25 @@ const addDish = async (values) => {
       <div key="foor-containers" className="food-containers">
         {dishData.length > 0 ? (
           dishData.map((dish) => (
-            <div key={`div_${dish.id}`}>
-
             <DishContainer
               key={`dish_${dish.id}`}
               dishName={dish.gerechtNaam}
               image={dish.fotoBestandsnaam}
-              dishId={dish.id}>
-
-            </DishContainer>
+              dishId={dish.id}
+              onClick={() => navigate(`/dish/${dish.id}`)} 
+            >
               <ButtonDelete
                 key={`delete_${dish.id}`}
-                onClick={(e) => setShowDeletePopup(e, true, setDishToDelete(dish))}>
+                onClick={(e) => 
+                {
+                  e.stopPropagation();
+                   setDishToDelete(dish);
+                  setShowDeletePopup(true);
+                }}>
                   <RiDeleteBinLine />
-              </ButtonDelete>             
-            </div>
-          ))
+              </ButtonDelete>     
+            </DishContainer>
+        ))
         ) : (
           <p>Er zijn geen gerechten.</p> 
         )}

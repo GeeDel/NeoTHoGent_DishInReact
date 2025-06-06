@@ -108,16 +108,13 @@ const deleteGroup= async (e, group) => {
       <div className="food-containers">
         {foodGroupData.length > 0 ? (
           foodGroupData.map((groep) => (
-            <>
-
-              <div className="popup-content-elements" position="absolute" key={groep.id}>{groep.voedselgroepNaam} </div>
+              <div className="food-container" key={groep.id}>{groep.voedselgroepNaam}
                 <ButtonDelete
                   key={`delete_${groep.id}`}
-                  width="75px"
                   onClick={(e) => deleteGroup(e, groep)}>
                   <RiDeleteBinLine />                           
               </ButtonDelete>
-           </>
+            </div>
           ))
         ) : (
           <p>Geen categorieën bescikbaar.</p>
