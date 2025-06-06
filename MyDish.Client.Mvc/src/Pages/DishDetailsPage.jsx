@@ -195,6 +195,12 @@ export default function DishDetailsPage() {
                 {dish.gerechtIngredienten.length > 0 ? (
                   dish.gerechtIngredienten.map(gig => (
                     <div key={`div_${gig.id}`}>
+                                                    />
+                        <ButtonDelete
+                            key={`delete_${gig.id}`}
+                            onClick={(e) => setShowDeletePopup(e, true, setIngredientToDelete(gig))}>
+                                <RiDeleteBinLine />                           
+                        </ButtonDelete>
                         <FoodContainer
                                 key={gig.id}
                                 foodId={gig.id}
@@ -207,12 +213,7 @@ export default function DishDetailsPage() {
                                 foodcontainerClass="food-container"
                                 onFoodContainerClick={null}
                             />
-                            <ButtonDelete
-                            key={`delete_${gig.id}`}
 
-                                onClick={(e) => setShowDeletePopup(e, true, setIngredientToDelete(gig))}>
-                                    <RiDeleteBinLine />                           
-                            </ButtonDelete>
                     </div>     
                     ))
                 ) : (

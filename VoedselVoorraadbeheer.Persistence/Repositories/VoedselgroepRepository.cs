@@ -135,7 +135,7 @@ private readonly VoedselVoorraadbeheerContext _context;
         var gekoppeldeItems = await _context.VoedselItems.AnyAsync(vi => vi.VoedselgroepId == id);
         if (gekoppeldeItems)
         {
-            resultModel.Errors.Add($"Kan niet verwijderen: er zijn gekoppelde items in VoedselItems.");
+            resultModel.Errors.Add($"Kan {voedselgroep.VoedselgroepNaam} niet verwijderen: er is minstens één gekoppelde productbeschrijving in VoedselItems.");
             return resultModel;
         }
 

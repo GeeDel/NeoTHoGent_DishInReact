@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from "react";
-import Heading from "../components/Heading.jsx";
-import axiosInstance from "../Api/api";
-import FunctionButton from '../components/FunctionButton.jsx';
 //
 import * as Yup from "yup";
 import { useFormik } from "formik";
+//
+import Heading from "../components/Heading.jsx";
+import axiosInstance from "../Api/api";
+import FunctionButton from '../components/FunctionButton.jsx';
+import ButtonDelete from "../components/ButtonDelete.jsx";
+import { RiDeleteBinLine } from "react-icons/ri";
 
 export default function ManagingPage() {
   const [foodGroupData, setFoodGroupData] = useState([]); // State to hold product data
@@ -21,7 +24,8 @@ export default function ManagingPage() {
     axiosInstance
       .get("/voedselgroep")
       .then((response) => {
-        setFoodGroupData(response.data);
+        var sortedResponse = response.data.sort(vg => vg.voedselgroepNaam);
+        setFoodGroupData(sortedResponse);
         setLoading(false);
       })
       .catch((error) => {
@@ -33,6 +37,7 @@ export default function ManagingPage() {
       // post form
     const createGroup = async (values) => {
       //e.preventDefault();
+      setError(null);
       const groupToCreate = new FormData();
       groupToCreate.append("VoedselgroepNaam",values.groupName),
       groupToCreate.append("isVerwijderd", 0);
@@ -51,6 +56,26 @@ export default function ManagingPage() {
         setShowPopup(false);
       }
     };
+// deleting foodgroup - without popup
+const deleteGroup= async (e, group) => {
+        e.stopPropagation;
+        setError(null);
+        try {
+            await axiosInstance.delete(`/voedselgroep/${group.id}`);
+            setFoodGroupData([...foodGroupData.filter(fi => fi.id !== group.id)]);
+        } catch (e) {
+            console.log("Failed to delete item:", e.response.data[0]);
+            try 
+            {
+            setError(e.response.data[0]);
+            }catch(fout)
+            {
+                console.log(fout);
+            }
+            fetchGroupes();
+        } 
+        // return null;
+}
 
 // formik
     // Yup validation
@@ -66,9 +91,6 @@ export default function ManagingPage() {
     return <div>Loading...</div>;
   }
 
-  if (error) {
-    return <div>Error: {error}</div>;
-  }
 
   return (
     <div className="dashboard">
@@ -76,20 +98,31 @@ export default function ManagingPage() {
           <FunctionButton title="< Terug" isBackButton={true} />
       </div>
       <Heading subheading="Beheer" />
+      <div>{(error) 
+          ? <p style={{color: 'red'}}>{error}</p> 
+          : <p className="hidden"></p>}
+      </div>
   
       <button className="add-button" onClick={() => setShowPopup(true)}>Voeg een item toe</button>
 
       <div className="food-containers">
-        <ul>
         {foodGroupData.length > 0 ? (
           foodGroupData.map((groep) => (
-            <li key={groep.id}>{groep.voedselgroepNaam}</li>
+            <>
+
+              <div className="popup-content-elements" position="absolute" key={groep.id}>{groep.voedselgroepNaam} </div>
+                <ButtonDelete
+                  key={`delete_${groep.id}`}
+                  width="75px"
+                  onClick={(e) => deleteGroup(e, groep)}>
+                  <RiDeleteBinLine />                           
+              </ButtonDelete>
+           </>
           ))
         ) : (
           <p>Geen categorieën bescikbaar.</p>
         )}
         
-        </ul>
       </div>
       <div>
           <FunctionButton title="< Terug" isBackButton={true} />
@@ -110,7 +143,10 @@ export default function ManagingPage() {
                       </div>
 
                   <div className="popup-buttons">
-                      <button onClick={() => setShowPopup(false)}>Annuleer</button>
+                      <button onClick={() => {
+                        setError(null);
+                        setShowPopup(false);
+                      }}>Annuleer</button>
                       <button type="submit">Voeg toe</button>
 
                   </div>

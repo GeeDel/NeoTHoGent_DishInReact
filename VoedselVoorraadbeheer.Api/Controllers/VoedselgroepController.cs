@@ -96,6 +96,11 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
             var groepTeWissen = await _voedselgroepRepository.DeleteVoedselgroep(id);
 
+            if (!groepTeWissen.Success)
+            {
+                 return BadRequest(groepTeWissen.Errors);
+            }
+
             return Ok($"groep verwijderd: {id} - {groepTeWissen.Data.VoedselgroepNaam}"); 
        }
     }

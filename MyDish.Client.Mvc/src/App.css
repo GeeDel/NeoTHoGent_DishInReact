@@ -11,6 +11,8 @@ html, body {
 
 .App {
     display: flex;
+    height: 100vh;
+    margin: 0;
 }
 
 /* Main content area */

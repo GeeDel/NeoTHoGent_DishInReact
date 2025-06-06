@@ -218,6 +218,17 @@ const addFoodItem = async (values) => {
                 {foodItems.length > 0 ? (
                     foodItems.map((item) => (
                         <div key={`div_${item.id}`}>
+                        <ButtonDelete
+                           key={`delete_${item.id}`}
+
+                            onClick={(e) => setShowDeletePopup(e, true, setItemToDelete(item))}>
+                                <RiDeleteBinLine />                           
+                         </ButtonDelete>
+                         <ButtonDish
+                            key={`showDish${item.id}`}
+                            onClick={(e) => setShowDishesPopup(e, true, setItemForDishes(item))}
+                         > <BiDish />
+                        </ButtonDish>
                         <FoodContainer
                             key={item.id}
                             foodName={item.voedselItemNaam} 
@@ -232,23 +243,16 @@ const addFoodItem = async (values) => {
 
                         </FoodContainer>
 
-                        <ButtonDelete
-                           key={`delete_${item.id}`}
 
-                            onClick={(e) => setShowDeletePopup(e, true, setItemToDelete(item))}>
-                                <RiDeleteBinLine />                           
-                         </ButtonDelete>
-                         <ButtonDish
-                            key={`showDish${item.id}`}
-                            onClick={(e) => setShowDishesPopup(e, true, setItemForDishes(item))}
-                         > <BiDish />
-                        </ButtonDish>
                         </div>
+                        
                     ))
                 ) : (
                     <p>Geen voedselitems gevonden.</p>
                 )}
-
+                <div>
+                    <FunctionButton title=" < Terug" isBackButton={true} />
+                </div>
             </div>
 
             {showPopup && (
@@ -341,7 +345,7 @@ const addFoodItem = async (values) => {
                             { footItemsDishes && (
                                 footItemsDishes.map((i) =>
                                 <div className="popup-content-elements" key={`dishWithItem_${i.gerechtId}`}>
-                                 <a key={`dishLink_${i.gerechtId}`} href={`/#/dish/${i.gerechtId}`}>{i.naam}</a>
+                                 <a key={`dishLink_${i.gerechtId}`} href={`/dish/${i.gerechtId}`}>{i.naam}</a>
                                 </div>
                                 )
                                 )

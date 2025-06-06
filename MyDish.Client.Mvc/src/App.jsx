@@ -1,6 +1,6 @@
 import './App.css';
 import Sidebar from './components/Sidebar';
-import { HashRouter, Routes, Route } from 'react-router-dom';  // Only import Routes and Route here
+import { BrowserRouter, HashRouter, Routes, Route } from 'react-router-dom';  // Only import Routes and Route here
 import MainDashboard from './Pages/MainDashboard.jsx';
 import FoodItemsPage from "./Pages/FoodItemsPage.jsx";
 import DishesPage from "./Pages/DishesPage.jsx";
@@ -25,7 +25,7 @@ const App = () => {
 
         <div className="App">
 
-                <HashRouter>
+                <BrowserRouter>
                     <Sidebar>  </Sidebar>
                     <div className="main-content">
                     <Routes>
@@ -40,7 +40,7 @@ const App = () => {
 
                     </Routes>
                     </div>
-                </HashRouter>
+                </BrowserRouter>
 
         </div>
     );

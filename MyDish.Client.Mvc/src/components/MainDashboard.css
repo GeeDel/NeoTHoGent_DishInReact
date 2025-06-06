@@ -2,11 +2,10 @@
 
 /* Main dashboard styling */
 .dashboard {
-    padding: 30px 0px 0px 100px ;
+    padding: 20px 0px 0px 100px ;
     font-family: 'Poppins', sans-serif;
     flex: 1; 
     transition: margin-left 0.3s ease; 
-   height: 100%
 }
 
 .buttons-row {
@@ -132,7 +131,6 @@
 .app {
     display: flex;
     flex-direction: column; /* Stack sidebar and dashboard vertically on mobile */
-    height: 100vh;
 }
 
 /* For larger screens, the dashboard stays next to the sidebar */
