@@ -72,7 +72,7 @@ private readonly VoedselVoorraadbeheerContext _context;
     {
         var resultModel = new ResultDataModel<Voedselgroep>();
         if (_context.Voedselgroepen.Any(vg => vg.VoedselgroepNaam == voedselgroep.VoedselgroepNaam)){
-            resultModel.Errors.Add($"We vondel al een voedselgroep met naam  {voedselgroep.VoedselgroepNaam}");
+            resultModel.Errors.Add($"We vonden al een voedselgroep met naam  {voedselgroep.VoedselgroepNaam}");
             return resultModel;
         }
         var nieuweGroep = new Voedselgroep{

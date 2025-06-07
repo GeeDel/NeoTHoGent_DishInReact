@@ -54,8 +54,6 @@ public class VoedselItemRepository : IVoedselItemRepository
                         Hoeveelheid = v.Hoeveelheid,
                         Eenheid = v.Eenheid,
                         IsVerwijderd = v.IsVerwijderd
-
-
                     }).ToList()
                     })
                 .ToListAsync();
@@ -160,8 +158,6 @@ public class VoedselItemRepository : IVoedselItemRepository
 
             }
             _context.VoedselItems.Remove(voedselItem);
-
-
             try
             {
                 await _context.SaveChangesAsync();

@@ -80,7 +80,7 @@ export default function FoodItemsPage() {
             setFoodGroups(groepResponse.data.sort());
 
         } catch (e) {
-            setError(e.response ? e.response.data : "Failed to fetch food items.");
+            setError(e.response ? e.response.data : "Kon productdefinities of categorieën niet ophalen.");
         } finally {
             setLoading(false);
         }
@@ -180,7 +180,7 @@ const addFoodItem = async (values) => {
             setFootItemsDishes(response.data);
 
         } catch (e) {
-            setError(e.response ? e.response.data : "Failed to fetch dishes for fooditem.");
+            setError(`Kon geen gerechten ophalen. Reden:${e}`);
             setShowDishesPopup(false);
         } finally {
             setLoading(false);

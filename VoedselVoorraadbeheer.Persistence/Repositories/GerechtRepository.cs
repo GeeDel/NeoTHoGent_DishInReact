@@ -227,7 +227,7 @@ public class GerechtRepository : IGerechtRepository
          return resultModel;
     }
 
-    public IEnumerable<GerechtGerechtIngredientDTO> GetIngrediëntenPerGerecht(int gerechtId)
+    private IEnumerable<GerechtGerechtIngredientDTO> GetIngrediëntenPerGerecht(int gerechtId)
     {
         var gerechtIngrediënten = _context.GerechtIngredienten
             .Where(gi => gi.Id == gerechtId && gi.IsVerwijderd == 0)

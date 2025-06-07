@@ -49,8 +49,8 @@ export default function DishesPage() {
     });
   // states
   const [dishData, setDishData] = useState([]); // State to hold dish data
-  const [error, setError] = useState(null); // State to handle potential errors
-  const [loading, setLoading] = useState(true); // State to handle loading state
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   //
   const [endpoint, setEndpoint] = useState("/gerechten");
@@ -67,7 +67,8 @@ export default function DishesPage() {
         setDishData(response.data);
       } catch (error) {
         console.error("Error fetching dishes:", error);
-        setError(error.response ? error.response.data : "Failed to fetch dishes. Please try again later.");
+        setError(`Kon de gerechten niet ophalen. Probeer later opnieuw.
+          Reden: ${error}`);
       } finally {
         setLoading(false);
       }
@@ -154,10 +155,6 @@ const addDish = async (values) => {
     return <div>Loading...</div>; // Display loading message while data is being fetched
   }
 
-  if (error) {
-    return <div>Error: {error}</div>; // Display error message if an error occurred
-  }
-
   return (
     <div key="dashboard" className="dashboard">
        <div>                    
@@ -170,6 +167,11 @@ const addDish = async (values) => {
 
           <button key="button-row-add" className="add-button" onClick={() => setShowPopup(true)}>Voeg een gerecht toe</button>
       </div>
+      <div>
+      {(error) 
+      ? <p style={{color: 'red'}}>{error}</p> 
+      : <p className="hidden"></p>}
+  </div>
       {/* Food Containers */}
       <div key="foor-containers" className="food-containers">
         {dishData.length > 0 ? (

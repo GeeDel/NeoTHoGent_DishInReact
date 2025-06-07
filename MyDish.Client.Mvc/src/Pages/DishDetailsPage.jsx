@@ -59,7 +59,7 @@ export default function DishDetailsPage() {
         //    console.log("Fetched and filtered food in stock:", filteredFoodInStock);
         } catch (error) {
             console.error("Error fetching dish or food details:", error);
-            setError("Failed to fetch dish or food details.");
+            setError("Kon gerecht of ingrediënten niet ophalen.");
         } finally {
             setLoading(false);  
         }
@@ -102,7 +102,8 @@ export default function DishDetailsPage() {
         } catch (error) {
          //   console.error("Failed to delete item:", error);
             setShowDeletePopup(false);
-            navigate("/not-found");
+            setError(error);
+            //navigate("/not-found");
         }
         return null;
     }
@@ -131,7 +132,7 @@ export default function DishDetailsPage() {
             preparePayload.append("aantalPorties",values.quantity);
             const response = await axiosInstance.postForm(`/gerechten/${dishId}/Bereid`, preparePayload);
         } catch (e) {
-            setError(e.response ? e.response.data : "Failed to fetch dish.");
+            setError(e.response ? e.response.data : "Kon gerecht niet ophalen.");
         } finally {
             setShowFormPrepare(false);
             setLoading(false);

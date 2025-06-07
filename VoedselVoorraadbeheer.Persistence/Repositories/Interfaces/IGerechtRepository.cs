@@ -11,6 +11,5 @@ public interface IGerechtRepository
         Task<ResultDataModel<Gerecht>> AddGerechtAsync(Gerecht gerecht);
         Task<ResultDataModel<Gerecht>> UpdateGerechtAsync(int id, Gerecht gerecht);
         Task<ResultDataModel<Gerecht>> DeleteGerecht(int id);
-        IEnumerable<GerechtGerechtIngredientDTO> GetIngrediëntenPerGerecht(int gerechtId);
         Task<bool> BereidGerechtAsync(int gerechtId, int aantalPorties);
 }
