@@ -86,7 +86,7 @@ export default function ProductsPage() {
             setFoodItems(itemResponse.data);
         } catch (error) {
             console.error("Error fetching products :", error);
-            setError("Failed to fetch products.");
+            setError("Kon geen productdefinities ophalen.");
         } finally {
             setLoading(false);  
         }
@@ -96,16 +96,17 @@ export default function ProductsPage() {
     return <div>Loading...</div>;
   }
 
-  if (error) {
-    return <div>Error: {error}</div>;
-  }
-
   return (
     <div className="dashboard">
       <div>
           <FunctionButton title="< Terug" isBackButton={true} />
       </div>
       <Heading subheading="Producten in voorraad" />
+      <div>
+          {(error) 
+          ? <p style={{color: 'red'}}>{error}</p> 
+          : <p className="hidden"></p>}
+      </div>
       <div className="food-containers">
         {productData.length > 0 ? (
           productData.map((product) => (

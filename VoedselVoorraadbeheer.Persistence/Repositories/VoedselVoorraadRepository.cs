@@ -80,7 +80,7 @@ public class VoedselVoorraadRepository : IVoedselVoorraadRepository
                 return resultModel; //MapToVoedselDto(voedsel);
         }
 
-        public VoedselVoorraad GetVoorraadById(int id)
+        private VoedselVoorraad GetVoorraadById(int id)
         {
             return _context.VoedselVoorraad.FirstOrDefault(v => v.Id == id);
         }

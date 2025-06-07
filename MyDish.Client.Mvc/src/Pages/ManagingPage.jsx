@@ -30,7 +30,7 @@ export default function ManagingPage() {
       })
       .catch((error) => {
         console.error("Error fetching products:", error);
-        setError("Failed to fetch foodgroups. Please try again later.");
+        setError("Kon geen categoriën ophalen. Probeer later opnieuw.");
         setLoading(false);
       });
   };
@@ -103,7 +103,7 @@ const deleteGroup= async (e, group) => {
           : <p className="hidden"></p>}
       </div>
   
-      <button className="add-button" onClick={() => setShowPopup(true)}>Voeg een item toe</button>
+      <button className="add-button" onClick={() => setShowPopup(true)}>Voeg een categorie/groep toe</button>
 
       <div className="food-containers">
         {foodGroupData.length > 0 ? (
