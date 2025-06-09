@@ -159,7 +159,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             {
                 return NotFound("Geen gerechten gevonden met de top 5 voedingsmiddelen.");
             }
-                        var  host = Request.Host;
+            var  host = Request.Host;
             var request = Request.Scheme;
            foreach(GerechtDto g in gerechten) {
             g.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{g.FotoBestandsnaam}";
@@ -182,7 +182,9 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             }
             var  host = Request.Host;
             var request = Request.Scheme;
-
+            foreach (MaakGerechtDto g in gerechten) {
+                g.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{g.FotoBestandsnaam}";
+            }
             return Ok(gerechten);
         }
     }

@@ -108,10 +108,11 @@ const deleteGroup= async (e, group) => {
       <div className="food-containers">
         {foodGroupData.length > 0 ? (
           foodGroupData.map((groep) => (
-              <div className="food-container" key={groep.id}>{groep.voedselgroepNaam}
+              <div className="food-container" key={groep.id} >{`${groep.voedselgroepNaam}`}
                 <ButtonDelete
                   key={`delete_${groep.id}`}
-                  onClick={(e) => deleteGroup(e, groep)}>
+                  onClick={(e) => deleteGroup(e, groep)}
+                 >
                   <RiDeleteBinLine />                           
               </ButtonDelete>
             </div>

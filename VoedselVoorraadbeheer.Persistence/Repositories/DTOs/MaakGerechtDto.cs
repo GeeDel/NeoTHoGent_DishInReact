@@ -8,4 +8,6 @@ public class MaakGerechtDto
         public string Naam { get; set; }
         public int MaxAantalTeMaken { get; set; }
         public string GerechtPath { get; set; }
+
+        public string FotoBestandsnaam { get; set; }
 }

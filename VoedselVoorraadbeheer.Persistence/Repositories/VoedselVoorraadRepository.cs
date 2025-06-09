@@ -370,7 +370,8 @@ public class VoedselVoorraadRepository : IVoedselVoorraadRepository
                     GerechtId = gerecht.Id,
                     Naam = gerecht.GerechtNaam,
                     MaxAantalTeMaken = maxAantal,
-                    GerechtPath = gerecht.GerechtPath
+                    GerechtPath = gerecht.GerechtPath,
+                    FotoBestandsnaam = gerecht.FotoBestandsnaam
                 });
             }
 

@@ -38,12 +38,14 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             {
                 return NotFound(gerechten.Errors);
             }
-            var  host = Request.Host;
+            var host = Request.Host;
             var request = Request.Scheme;
-           foreach(GerechtDto g in gerechten.Data) {
-            g.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{g.FotoBestandsnaam}";
-                foreach(GerechtIngredientDto  gi in g.GerechtIngredienten){
-                    gi.VoedselItem.FotoBestandsnaam =  $"{request}://{host}/Afbeeldingen/{gi.VoedselItem.FotoBestandsnaam}";
+            foreach (GerechtDto g in gerechten.Data)
+            {
+                g.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{g.FotoBestandsnaam}";
+                foreach (GerechtIngredientDto gi in g.GerechtIngredienten)
+                {
+                    gi.VoedselItem.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{gi.VoedselItem.FotoBestandsnaam}";
                 }
             }
             return Ok(gerechten.Data);
@@ -59,14 +61,38 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             {
                 return NotFound(gerecht.Errors);
             }
-            var  host = Request.Host;
+            var host = Request.Host;
             var request = Request.Scheme;
             gerecht.Data.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{gerecht.Data.FotoBestandsnaam}";
-            foreach(GerechtIngredientDto  gi in gerecht.Data.GerechtIngredienten){
-                    gi.VoedselItem.FotoBestandsnaam =  $"{request}://{host}/Afbeeldingen/{gi.VoedselItem.FotoBestandsnaam}";
-                }
+            foreach (GerechtIngredientDto gi in gerecht.Data.GerechtIngredienten)
+            {
+                gi.VoedselItem.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{gi.VoedselItem.FotoBestandsnaam}";
+            }
             return Ok(gerecht.Data);
         }
+
+        [HttpPost("by-ids")]
+        public async Task<ActionResult<IEnumerable<Gerecht>>> GetDishesByIds([FromBody] IdsRequest idsRequest)
+        {
+            if (idsRequest?.Ids == null || idsRequest.Ids.Length == 0)            {
+                return BadRequest("Verkeerde input.");
+            }
+
+            var gerechten = await _gerechtenRepository.GetAllGerechtenAsync();
+            var fiterGerechten = gerechten.Data
+                                .Where(g => idsRequest.Ids.Contains(g.Id))
+                                .ToList();
+            var  host = Request.Host;
+            var request = Request.Scheme;
+            foreach(GerechtDto g in fiterGerechten) {
+                g.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{g.FotoBestandsnaam}";
+                foreach(GerechtIngredientDto  gi in g.GerechtIngredienten){
+                    gi.VoedselItem.FotoBestandsnaam =  $"{request}://{host}/Afbeeldingen/{gi.VoedselItem.FotoBestandsnaam}";
+                }
+            }
+
+            return Ok(gerechten);
+        }       
 
         // POST: api/gerechten
         [HttpPost]
@@ -79,21 +105,22 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
 
             // chech for files
-            bool foutBestand =  mpGerecht == null ||  mpGerecht.filesToUpload == null 
+            bool foutBestand = mpGerecht == null || mpGerecht.filesToUpload == null
                     || mpGerecht.filesToUpload.Count() == 0 || mpGerecht.filesToUpload.Count() > 1
                     || !mpGerecht.filesToUpload.Any(f => f.ContentType.Contains("image/"));
             if (foutBestand)
             {
-               return BadRequest ("Je moet juist één fotobestand meegeven (jpeg/png/gif/svg ...).");
+                return BadRequest("Je moet juist één fotobestand meegeven (jpeg/png/gif/svg ...).");
             }
 
-            var  host = Request.Host;
+            var host = Request.Host;
             var request = Request.Scheme;
-            Gerecht nieuw = new Gerecht{
+            Gerecht nieuw = new Gerecht
+            {
                 GerechtNaam = mpGerecht.GerechtNaam,
                 GerechtPath = mpGerecht.GerechtPath,
                 IsVerwijderd = mpGerecht.IsVerwijderd,
-                FotoBestandsnaam =mpGerecht.FotoBestandsnaam,
+                FotoBestandsnaam = mpGerecht.FotoBestandsnaam,
             };
             nieuw.GerechtPath = mpGerecht.GerechtPath?.Replace(" ", "").ToLower();
             nieuw.GerechtNaam = mpGerecht.GerechtNaam.Trim();//.ToLower();
@@ -112,7 +139,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
                         resultImage.Errors.Add($"Fout bij het wegschrijven van de afbeelding {nieuw.FotoBestandsnaam}.");
                     }
                     else
-                    {                
+                    {
                         nieuw.FotoBestandsnaam = resultImage.Data;
                     }
 
@@ -121,7 +148,8 @@ namespace VoedselVoorraadbeheer.Api.Controllers
                 {
                     resultImage.Errors.Add($"Het type bestand {file.FileName} wordt niet aanvaard.");
                 }
-                if(resultImage.Errors.Count > 0){
+                if (resultImage.Errors.Count > 0)
+                {
                     return BadRequest(resultImage.Errors);
                 }
             }
@@ -149,11 +177,11 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
             // chech for files
             bool foutBestand = mpGerecht.filesToUpload == null
-                || mpGerecht.filesToUpload.Count() == 0 || mpGerecht.filesToUpload.Count() > 1  
+                || mpGerecht.filesToUpload.Count() == 0 || mpGerecht.filesToUpload.Count() > 1
                 || !mpGerecht.filesToUpload.Any(f => f.ContentType.Contains("image/"));
             if (foutBestand)
             {
-               return BadRequest ("Je moet juist één fotobestand meegeven (jpeg/png/gif/svg ...).");
+                return BadRequest("Je moet juist één fotobestand meegeven (jpeg/png/gif/svg ...).");
             }
 
 
@@ -163,7 +191,8 @@ namespace VoedselVoorraadbeheer.Api.Controllers
                 return BadRequest("Geen gerecht met Id {id}");
             }
 
-             Gerecht wijzig = new Gerecht{
+            Gerecht wijzig = new Gerecht
+            {
                 Id = id,
                 GerechtNaam = mpGerecht.GerechtNaam,
                 GerechtPath = mpGerecht.GerechtPath,
@@ -187,8 +216,8 @@ namespace VoedselVoorraadbeheer.Api.Controllers
                         resultImage.Errors.Add($"Fout bij het wegschrijven van de afbeelding {wijzig.FotoBestandsnaam}.");
                     }
                     else
-                    {                
-                            mpGerecht.FotoBestandsnaam = resultImage.Data;
+                    {
+                        mpGerecht.FotoBestandsnaam = resultImage.Data;
                     }
 
                 }
@@ -196,19 +225,21 @@ namespace VoedselVoorraadbeheer.Api.Controllers
                 {
                     resultImage.Errors.Add($"Het type bestand {file.FileName} wordt niet aanvaard.");
                 }
-                if(resultImage.Errors.Count > 0){
+                if (resultImage.Errors.Count > 0)
+                {
                     return BadRequest(resultImage.Errors);
                 }
             }
 
             var resultUpdate = await _gerechtenRepository.UpdateGerechtAsync(id, wijzig);
 
-             if (resultUpdate.Success)
+            if (resultUpdate.Success)
             {
                 var resultDelete = _fileService.Delete(vorigeFotoBestandsnaam);
                 string bericht = $"Groep {resultUpdate.Data.Id} - {resultUpdate.Data.GerechtNaam} is aangepast";
-                if (!resultDelete.Success){
-                    bericht +=  $" MAAR {resultDelete.Errors}";
+                if (!resultDelete.Success)
+                {
+                    bericht += $" MAAR {resultDelete.Errors}";
                 }
                 return Ok($"Groep {resultUpdate.Data.Id} - {resultUpdate.Data.GerechtNaam} is aangepast");
             }
@@ -227,20 +258,22 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
             var deleteResult = await _gerechtenRepository.DeleteGerecht(id);
 
-            if (!deleteResult.Success){
-                    return BadRequest(deleteResult.Errors);
+            if (!deleteResult.Success)
+            {
+                return BadRequest(deleteResult.Errors);
             }
             var deleteBericht = $"Gerecht verwijderd: {id} - {gerechtResult.Data.GerechtNaam}";
 
-            if (gerechtResult.Data.FotoBestandsnaam != null ) {
+            if (gerechtResult.Data.FotoBestandsnaam != null)
+            {
                 _fileService.Delete(gerechtResult.Data.FotoBestandsnaam);
             }
             else
             {
-               deleteBericht +=  " MAAR er is geen foto gevonden.";
+                deleteBericht += " MAAR er is geen foto gevonden.";
             }
 
-            return Ok(deleteBericht); 
+            return Ok(deleteBericht);
         }
 
         // GET: api/gerechten/{gerechtId}/ingredients
@@ -286,5 +319,8 @@ namespace VoedselVoorraadbeheer.Api.Controllers
                 return StatusCode(500, $"Interne fout: {ex.Message}");
             }
         }
+        
+
+
     }
 }
