@@ -247,7 +247,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
         [HttpGet("{gerechtId:int}/ingredients")]
         public ActionResult<IEnumerable<GerechtGerechtIngredientDTO>> GetIngrediëntenPerGerecht(int gerechtId)
         {
-            var gerechtIngrediënten = _gerechtenRepository.GetIngrediëntenPerGerecht(gerechtId);
+            IEnumerable<GerechtGerechtIngredientDTO> gerechtIngrediënten = null; // = _gerechtenRepository.GetIngrediëntenPerGerecht(gerechtId);
 
             if (gerechtIngrediënten == null || !gerechtIngrediënten.Any())
             {

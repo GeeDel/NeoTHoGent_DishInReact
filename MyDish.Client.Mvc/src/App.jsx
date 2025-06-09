@@ -29,7 +29,7 @@ const App = () => {
                     <Sidebar>  </Sidebar>
                     <div className="main-content">
                     <Routes>
-                            <Route path="/" element={<DishesPage />} />   // origeel MainDashboard
+                            <Route path="/" element={<MainDashboard />} />   
                             <Route path="/food-items" element={<FoodItemsPage />} />
                             <Route path="/dishes" element={<DishesPage />} /> 
                             <Route path="/dish/:dishId" element={<DishDetailsPage />} />  

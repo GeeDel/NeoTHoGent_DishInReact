@@ -42,8 +42,9 @@ public class VoedselVoorraadRepository : IVoedselVoorraadRepository
                 var voedsels = await _context.VoedselVoorraad
                 .Include(v => v.VoedselItem)
                 .ThenInclude(i => i.Voedselgroep)
-                .Where(v => v.Houdbaarheidsdatum > DateTime.Now )
                 .ToListAsync();
+
+                // .Where(v => v.Houdbaarheidsdatum > DateTime.Now )
 
                 resultDataModel.Data  = voedsels.Select(v => MapToVoedselDto(v)).ToList();
             }
