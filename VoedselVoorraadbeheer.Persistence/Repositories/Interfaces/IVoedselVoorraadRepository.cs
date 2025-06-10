@@ -13,7 +13,7 @@ public interface IVoedselVoorraadRepository
         Task<ResultDataModel<VoedselVoorraad>> AddVoorraadAsync(VoedselVoorraad voedsel);
         Task<ResultDataModel<VoedselVoorraad>>  UpdateVoorraadAsync(int id, VoedselVoorraad voedsel);
         Task<ResultDataModel<VoedselVoorraad>>  DeleteVoorraad(int id);
-        Task<IEnumerable<VoedselVoorraadDto>> GetAllVervallijstAsync();
+        Task<ResultDataModel<IEnumerable<VoedselVoorraadDto>>> GetAllVervallijstAsync();
         Task<decimal> GetVoedselInVoorraadAsync(int voedselItemId);
         Task<IEnumerable<VoedselVoorraadDto>> GetTop5VoorraadBijnaVervalAsync();
         // oorspronkelijk Task<IEnumerable<MaakGerechtDto>> GetGerechtenMetTop5VoedselsAsync(IEnumerable<VoedselVoorraadDto> top5Voedsels);
