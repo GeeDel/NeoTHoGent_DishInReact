@@ -35,7 +35,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             var request = Request.Scheme;
             foreach(VoedselVoorraadDto v in voorraad.Data) {
                 v.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{v.FotoBestandsnaam}";
-                }
+            }
             return Ok(voorraad.Data);
         }
 
@@ -59,15 +59,21 @@ namespace VoedselVoorraadbeheer.Api.Controllers
 
 
         [HttpGet("Vervallijst")]
-        public async Task<ActionResult<IEnumerable<VoedselVoorraad>>> GetTop5VoedselsBijnaVervalAsync()
+        public async Task<ActionResult<IEnumerable<VoedselVoorraadDto>>> GetTop5VoedselsBijnaVervalAsync()
         {
             var voorraad = await _voedselVoorraadRepository.GetTop5VoorraadBijnaVervalAsync();
-            if(voorraad == null)
+            if (voorraad == null)
             {
                 return NotFound();
 
             }
-            return Ok(voorraad);        }
+            var host = Request.Host;
+            var request = Request.Scheme;
+            foreach(VoedselVoorraadDto v in voorraad) {
+                v.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{v.FotoBestandsnaam}";
+            }
+            return Ok(voorraad);
+        }
 
         [HttpGet("{id}/sum")]
         public async Task<ActionResult<VoedselVoorraadDto>> GetVoedselByVoedselItemIdAsync(int id)
@@ -159,7 +165,7 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             {
                 return NotFound("Geen gerechten gevonden met de top 5 voedingsmiddelen.");
             }
-                        var  host = Request.Host;
+            var  host = Request.Host;
             var request = Request.Scheme;
            foreach(GerechtDto g in gerechten) {
             g.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{g.FotoBestandsnaam}";
@@ -182,7 +188,9 @@ namespace VoedselVoorraadbeheer.Api.Controllers
             }
             var  host = Request.Host;
             var request = Request.Scheme;
-
+            foreach (MaakGerechtDto g in gerechten) {
+                g.FotoBestandsnaam = $"{request}://{host}/Afbeeldingen/{g.FotoBestandsnaam}";
+            }
             return Ok(gerechten);
         }
     }

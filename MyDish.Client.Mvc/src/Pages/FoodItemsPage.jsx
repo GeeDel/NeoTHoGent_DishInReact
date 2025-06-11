@@ -6,7 +6,6 @@ import FoodContainer from "../components/FoodContainer.jsx";
 import Heading from "../components/Heading.jsx";
 import FunctionButton from "../components/FunctionButton.jsx";
 import axiosInstance from "../Api/api";
-import { useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 //
@@ -64,9 +63,6 @@ export default function FoodItemsPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     //
-    const navigate = useNavigate();  // To navigate to another page on error or success
-
-
     useEffect(() => {
         fetchFoodItems();
     }, [] );

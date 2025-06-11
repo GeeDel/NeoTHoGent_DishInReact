@@ -11,7 +11,6 @@ export default function ProductsPage() {
   const [error, setError] = useState(null); // State to handle potential errors
   const [loading, setLoading] = useState(true); // State to handle loading state
   const [showForm, setShowForm] = useState(false);
-  const [productData, setProductData] = useState([]);
   const [producten, setProducten] = useState([]);
   const [foodItems, setFoodItems] = useState([]);
 
@@ -40,6 +39,21 @@ export default function ProductsPage() {
           setShowForm(false);
       }
   };
+  //
+const sortByName = () => {
+      const sortedProducts = [...producten].sort((a, b) => 
+          a.voedselNaam.localeCompare(b.voedselNaam)
+      );
+      setProducten(sortedProducts);
+  };
+
+const sortByCategory = () => {
+    const sortedProducts = [...producten].sort((a, b) => 
+        a.voedselgroepNaam.localeCompare(b.voedselgroepNaam)
+    );
+    setProducten(sortedProducts);
+};
+
 
   //
   const validationSchema = Yup.object().shape({
@@ -71,7 +85,7 @@ export default function ProductsPage() {
 
   useEffect(() => {
         getProducts();
-  }, [producten]);
+  }, []);
 
 
 
@@ -81,7 +95,7 @@ export default function ProductsPage() {
 
             // Fetch dish details
             const productResponse = await axiosInstance.get(`/VoedselVoorraad`); 
-            setProductData(productResponse.data);
+            setProducten(productResponse.data);
             const itemResponse = await axiosInstance.get("/VoedselItems");
             setFoodItems(itemResponse.data);
         } catch (error) {
@@ -107,9 +121,14 @@ export default function ProductsPage() {
           ? <p style={{color: 'red'}}>{error}</p> 
           : <p className="hidden"></p>}
       </div>
+
+      <div className="buttons-row">
+        <FunctionButton title={"Sorteer op naam"} onClick={sortByName} />
+        <FunctionButton title={"Sorteer op categorie"} onClick={sortByCategory} />
+      </div>
       <div className="food-containers">
-        {productData.length > 0 ? (
-          productData.map((product) => (
+        {producten.length > 0 ? (
+          producten.map((product) => (
             <FoodContainer
               key={`product_${product.id}`}
               foodName={product.voedselNaam}

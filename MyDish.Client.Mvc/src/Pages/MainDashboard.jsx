@@ -3,108 +3,181 @@ import axiosInstance from "../Api/api";
 import FoodContainer from '../components/FoodContainer.jsx';  
 import '../components/MainDashboard.css';
 import Heading from '../components/Heading.jsx';
-import FunctionButton from "../components/FunctionButton.jsx";
-import { useNavigate } from "react-router-dom";  
 import DishContainer from "../components/DishContainer.jsx";
 
 const MainDashboard = () => {
-    const [foodItems, setFoodItems] = useState([]); 
+    const [foodProducts, setFoodProducts] = useState([]); 
     const [recommendedDishes, setRecommendedDishes] = useState([]); // State for recommended dishes
     const [loading, setLoading] = useState(true);   
     const [dishLoading, setDishLoading] = useState(false); // Loading state for dishes
-    const [error, setError] = useState(null);       
-    const navigate = useNavigate();  
+    const [error, setError] = useState(null);
+    const [dishError, setDishError] = useState(null);       
+ 
+ 
+ {/*   useEffect(() => {
+            fetchFoodProductsAndDishes();
+    }, []);
+
+    const fetchFoodProductsAndDishes = async () => {
+        try {
+            setLoading(true);
+            console.log("Fetching food items...");
+            const response = await axiosInstance.get("/VoedselVoorraad");  //const response = await axiosInstance.get("/FoodInStock"); 
+            const today = new Date();
+            const oneWeekLater = new Date();
+            oneWeekLater.setDate(today.getDate()+ 1000 ); 
+            const almostExpiredProducts =  response.data.filter(product =>{
+                const d = new Date(product.houdbaarheidsdatum);
+                return d >= today &&  d <= oneWeekLater;
+            });
+            setFoodProducts(almostExpiredProducts);
+
+            if (almostExpiredProducts.length === 0) {
+                setRecommendedDishes([]);
+                setDishError("Geen producten die binnenkort vervallen.");
+                return;
+            }
+
+            // Fetch recommended dishes based on food items
+            setDishLoading(true);
+            const dishPromises = almostExpiredProducts.map(exp => 
+              axiosInstance.get(`/VoedselVoorraad/GerechtenMetVoedselItem/${exp.voedselItemId}`)
+            );;
+     //       await axiosInstance.post("/gerechten/by-ids", {ids: dishIds});
+            const dishResponses = await Promise.all(dishPromises);
+            const allDishes = dishResponses.flatMap(response => {
+                return Array.isArray(response) ? response : [];
+            }).filter(dish => dish);
+            setRecommendedDishes(allDishes);
+            if (allDishes.length === 0) {
+                setDishError("Geen gerechten gevonden voor de producten.")
+            }
+            
+        } catch (error) {
+            console.error("Error fetching data:", error);
+            setError(`Kon geen voorraad of geen gerechten ophalen. Probeer later opnieuw
+                Reden: ${error}`);
+        } finally {
+            setLoading(false);
+            setDishLoading(false);
+            console.log("Data fetch complete.");
+        }
+    };
+*/}
+
 
     useEffect(() => {
-        const fetchFoodItemsAndDishes = async () => {
+        const fetchFoodProducts = async () => {
             try {
-                console.log("Fetching food items...");
-                // TO DO
-                const response = await axiosInstance.get("/gerechten");  //const response = await axiosInstance.get("/FoodInStock"); 
+                const response = await axiosInstance.get("/VoedselVoorraad");
                 const today = new Date();
                 const oneWeekLater = new Date();
-                oneWeekLater.setDate(today.getDate() + 7); 
+                oneWeekLater.setDate(today.getDate() + 1000);
 
-                const almostExpiredItems = response.data.filter(item => {
-                    const expiryDate = new Date(item.expirationDate); 
-                    return expiryDate >= today && expiryDate <= oneWeekLater;
-                });
+                const filtered = response.data.filter(product => {
+                    const d = new Date(product.houdbaarheidsdatum);
+                    return d >= today && d <= oneWeekLater;
+            });
+            setFoodProducts(filtered);
+            return filtered;
+        } catch (err) {
+            setError("Kon voedselproducten niet ophalen.");
+            console.error(err);
+            return [];
+        }
+        };
 
-                setFoodItems(almostExpiredItems);
-                console.log(foodItems)
-                // Fetch recommended dishes based on food items
-                setDishLoading(true);
-                const dishIds = foodItems.map(item => item.dishId);
-                const dishResponse = await axiosInstance.get("/gerechten", { dishIds });
-                console.log(dishIds)
-                setRecommendedDishes(dishResponse.data); // Update recommended dishes state
-                
-            } catch (error) {
-                console.error("Error fetching data:", error);
-                setError(error.response ? error.response.data : "Failed to fetch food items or dishes.");
+        const fetchRecommendedDishes = async (products) => {
+        try {
+            setDishLoading(true);
+            const allDishes = [];
+
+            for (const product of products) {
+                try {
+                    const res = await axiosInstance.get(`/VoedselVoorraad/GerechtenMetVoedselItem/${product.voedselItemId}`);
+                    const data = res.data;
+                    if (Array.isArray(data)) {
+                    allDishes.push(...data);
+                    } else if (data) {
+                    allDishes.push(data);
+                    }
+                    } catch (err) {
+                        console.warn(`Geen gerecht gevonden voor item ${product.voedselItemId}
+                            ${err}`);
+                    }
+                }
+                setRecommendedDishes(allDishes);
+                if (allDishes.length === 0) {
+                    setDishError("Geen gerechten gevonden voor de producten.");
+                }
+            } catch (err) {
+                setDishError("Fout bij het ophalen van gerechten.");
+                console.error(err);
             } finally {
-                setLoading(false);
-                setDishLoading(false);
-                console.log("Data fetch complete.");
+               setDishLoading(false);
             }
         };
 
-        fetchFoodItemsAndDishes();
+        const fetchAll = async () => {
+            setLoading(true);
+            const products = await fetchFoodProducts();
+            if (products.length > 0) {
+                await fetchRecommendedDishes(products);
+            }
+                setLoading(false);
+        };
+
+        fetchAll();
     }, []);
 
+
     if (loading) return <div>Loading...</div>;
-    if (error) return <div>{error}</div>;
 
     return (
         <div className="dashboard">
-            <Heading pagename="Dashboard" subheading="Gerechten" />
+            <Heading pagename="Hoofdpagina" subheading="Producten die vervallen binnen de week." />
 
-            <div className="buttons-row">
-                <FunctionButton title={"All food in stock"} onClick={() => navigate("/food-items")} />
-                <FunctionButton title={"All available recipes"} onClick={() => navigate("/dishes")} />
-                <FunctionButton title={"All expired food in stock"} onClick={() => navigate("/expired")} />
-            </div>
-
+            {error && <p style={{color: 'red'}}>{error}</p> }
             <div className="food-containers">
-                {foodItems.length > 0 ? (
-                    foodItems.map((item) => {
-                       const { id, name, expirationDate, photoLink, quantity, foodGroupName, stockDate } = item;
+                {foodProducts.length > 0 ? (
+                    foodProducts.map((product) => {
+                       //const { id, name, expirationDate, photoLink, quantity, foodGroupName, stockDate } = item;
                        // oorspronkelijk const { id, name, expirationDate, photoLink, quantity, foodGroupName, stockDate } = item;
                         return (
                             <FoodContainer
-                                key={id} 
-                                foodName={name}
-                                expiryDate={expirationDate}
-                                image={photoLink}
-                                foodId={id}
-                                category={foodGroupName}
-                                quantity={quantity}
-                                stockDate={stockDate}
+                                key={`product_${product.id}`}
+                                foodName={product.voedselNaam}
+                                foodId={product.Id}
+                                expiryDate={product.houdbaarheidsdatum}
+                                stockDate = {product.datumInVoorraad}
+                                quantity={product.hoeveelheid}
+                                measure={product.voedselEenheid}
+                                category= {product.voedselgroepNaam}
+                                image={product.fotoBestandsnaam}
                                 foodcontainerClass="food-container"
-                               onFoodContainerClick={null}
+                                onFoodContainerClick={null}
                             />
                         );
                     })
                 ) : (
-                    <p>No food items expiring within a week.</p>
-                )}
+                <p style={{color: 'red'}}>{error}</p>                )}
             </div>
 
-            <Heading subheading="Recommended recipes" />
+            <Heading subheading="Welke gerechten?" />
             <div className="food-containers">
                 {dishLoading ? (
-                    <div>Loading recommended dishes...</div>
+                    <div>Laden...</div>
                 ) : recommendedDishes.length > 0 ? (
                     recommendedDishes.map(dish => (
                         <DishContainer
-                            key={dish.id}
+                            key={`dish_${dish.id}`}
                             dishId={dish.id}
-                            dishName={dish.name}
-                            image={dish.photoLink}
+                            dishName={dish.naam}
+                            image={dish.fotoBestandsnaam}
                         />
                     ))
                 ) : (
-                    <p>No recommended dishes found.</p>
+                    <p style={{color: 'red'}}>{dishError}</p>
                 )}
             </div>
         </div>

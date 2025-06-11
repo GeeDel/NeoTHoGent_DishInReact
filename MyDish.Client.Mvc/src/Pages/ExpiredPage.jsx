@@ -3,92 +3,89 @@ import axiosInstance from "../Api/api"; // Import axiosInstance
 import FoodContainer from "../components/FoodContainer.jsx";
 import Heading from "../components/Heading.jsx";
 import FunctionButton from "../components/FunctionButton.jsx";
-import { useNavigate } from "react-router-dom";
 
 
 export default function ExpiredPage() {
-    const [foodItems, setFoodItems] = useState([]); // State for food items
+    const [foodProducts, setFoodProducts] = useState([]); // State for food Products
     const [loading, setLoading] = useState(true);   // Loading state
     const [error, setError] = useState(null);       // Error state
 
 
-    // Fetch food items from the API
+    // Fetch food Products from the API
     useEffect(() => {
-        const fetchFoodItems = async () => {
+        const fetchFoodProducts = async () => {
             try {
-                const response = await axiosInstance.get("/VoedselVoorraad/Vervallijst");//  const response = await axiosInstance.get("FoodInStock"); // Use axiosInstance   Vervallijst
-                const expiredItems = response.data.filter(item => {
-                    const today = new Date();
-                    const expiryDate = new Date(item.expirationDate); // Adjust to match API field
-                    return expiryDate < today; // Only keep expired items
-                });
-                setFoodItems(expiredItems); // Set only expired items
+                const response = await axiosInstance.get("/VoedselVoorraad/Vervallijst");
+
+                setFoodProducts(response.data); // Set only expired Products
             } catch (error) {
-                setError("Failed to fetch food items. Please try again later.");
-                console.error("Error fetching food items:", error);
+                setError("Kon geen producten ophalen.");
+                console.error("Error fetching food Products:", error);
             } finally {
                 setLoading(false);
             }
         };
 
-        fetchFoodItems();
+        fetchFoodProducts();
     }, []);
 
     // Sort by food name alphabetically
     const sortByName = () => {
-        const sortedItems = [...foodItems].sort((a, b) => 
-            a.name.localeCompare(b.name)
+        const sortedProducts = [...foodProducts].sort((a, b) => 
+            a.voedselNaam.localeCompare(b.voedselNaam)
         );
-        setFoodItems(sortedItems); // Update the state with sorted items
+        setFoodProducts(sortedProducts);
     };
 
     const sortByCategory = () => {
-        const sortedItems = [...foodItems].sort((a, b) => 
-            a.foodGroupName.localeCompare(b.foodGroupName)
+        const sortedProducts = [...foodProducts].sort((a, b) => 
+            a.voedselgroepNaam.localeCompare(b.voedselgroepNaam)
         );
-        setFoodItems(sortedItems); // Update the state with sorted items
+        setFoodProducts(sortedProducts);
     };
 
     if (loading) {
         return <div>Loading...</div>;
     }
 
-    if (error) {
-        return <div>Error: {error}</div>;
-    }
+
 
     return (
         
             <div className="dashboard">
                     <div>                    
-                        <FunctionButton title=" < Back" isBackButton={true} />
+                        <FunctionButton title="Terug" isBackButton={true} />
                     </div>
                 {/* Header */}
-                <Heading subheading="Expired food items in stock" />
+                <Heading subheading="Producten die vandaag vervallen." />
 
-                {/* Buttons Container */}
                 <div className="buttons-row">
-                    <FunctionButton title={"Sort by name"} onClick={sortByName} />
-                    <FunctionButton title={"Sort by category"} onClick={sortByCategory} />
+                    <FunctionButton title={"Sorteer op naam"} onClick={sortByName} />
+                    <FunctionButton title={"Sorteer op categorie"} onClick={sortByCategory} />
                 </div>
-    
+                {error &&
+                 <p style={{color: 'red'}}>{error}</p> }
                 {/* Food Containers */}
                 <div className="food-containers">
-                    {foodItems.length > 0 ? (
-                        foodItems.map((item) => (
+                    {foodProducts.length > 0 ? (
+                        foodProducts.map((product) => (
                             <FoodContainer
-                                key={item.id} // Use a unique key
-                                foodName={item.name}
-                                expiryDate={item.expirationDate}
-                                image={item.photoLink}
-                                foodId={item.id}
-                                category={item.foodGroupName}
+                                key={`product_${product.id}`}
+                                foodName={product.voedselNaam}
+                                foodId={product.Id}
+                                expiryDate={product.houdbaarheidsdatum}
+                                stockDate = {product.datumInVoorraad}
+                                quantity={product.hoeveelheid}
+                                measure={product.voedselEenheid}
+                                category= {product.voedselgroepNaam}
+                                image={product.fotoBestandsnaam}
+                                enough={product.hoeveelheid > 0}
                                 foodcontainerClass="food-container"
                                 onFoodContainerClick={null}
                             />
                         ))
                     ) : (
-                        <p>No expired food items available.</p>
+                        <p></p>
                     )}
                 </div>
             </div>

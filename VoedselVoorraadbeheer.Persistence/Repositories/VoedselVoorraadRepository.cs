@@ -42,8 +42,9 @@ public class VoedselVoorraadRepository : IVoedselVoorraadRepository
                 var voedsels = await _context.VoedselVoorraad
                 .Include(v => v.VoedselItem)
                 .ThenInclude(i => i.Voedselgroep)
-                .Where(v => v.Houdbaarheidsdatum > DateTime.Now )
                 .ToListAsync();
+
+                // .Where(v => v.Houdbaarheidsdatum > DateTime.Now )
 
                 resultDataModel.Data  = voedsels.Select(v => MapToVoedselDto(v)).ToList();
             }
@@ -177,23 +178,25 @@ public class VoedselVoorraadRepository : IVoedselVoorraadRepository
         }
 
 
-        public async Task<IEnumerable<VoedselVoorraadDto>> GetAllVervallijstAsync()
+        public async Task<ResultDataModel<IEnumerable<VoedselVoorraadDto>>> GetAllVervallijstAsync()
         {
-            var resultModel = new ResultDataModel<VoedselVoorraadDto>();
+            var resultModel = new ResultDataModel<IEnumerable<VoedselVoorraadDto>>();
             try{
                 var voorraad = await _context.VoedselVoorraad
                     .Include(v => v.VoedselItem)
                     .ThenInclude(i => i.Voedselgroep)
                     .Where(v => v.Houdbaarheidsdatum <= DateTime.Now)
                     .ToListAsync();
-                
-                var result = voorraad
-                    .Select(v => MapToVoedselDto(v))
-                    .OrderBy(dto => dto.Houdbaarheidsdatum)
-                    .ToList();
 
+            var result = voorraad
+                .Select(v => MapToVoedselDto(v))
+                .OrderBy(dto => dto.Houdbaarheidsdatum)
+                    .ToList()
+                    ;
 
-                return result;
+                resultModel.Data = result;
+
+                return resultModel;
 
             } catch (Exception ex)
             {
@@ -369,7 +372,8 @@ public class VoedselVoorraadRepository : IVoedselVoorraadRepository
                     GerechtId = gerecht.Id,
                     Naam = gerecht.GerechtNaam,
                     MaxAantalTeMaken = maxAantal,
-                    GerechtPath = gerecht.GerechtPath
+                    GerechtPath = gerecht.GerechtPath,
+                    FotoBestandsnaam = gerecht.FotoBestandsnaam
                 });
             }
 
