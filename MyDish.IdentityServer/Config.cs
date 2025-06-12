@@ -4,38 +4,34 @@ namespace MyDish.IdentityServer;
 
 public static class Config
 {
-    public static IEnumerable<IdentityResource> IdentityResources =>
+
+    public static IEnumerable<Client> GetClients() =>
+        new[]
+        {
+            new Client
+            {
+                ClientId = "react-client",
+                AllowedGrantTypes = GrantTypes.Code,
+                RequirePkce = true,
+                RequireClientSecret = false,
+                RedirectUris = { "http://localhost:5173/callback" },
+                PostLogoutRedirectUris = { "http://localhost:5173" },
+                AllowedCorsOrigins = { "http://localhost:5173" },
+                AllowedScopes = { "openid", "profile", "voedselvoorraadbeheer.api", "offline_access" },
+                AllowOfflineAccess = true
+            }
+        };
+
+    public static IEnumerable<IdentityResource> GetIdentityResources() =>
         new IdentityResource[]
         {
             new IdentityResources.OpenId(),
-            new IdentityResources.Profile()
+            new IdentityResources.Profile(),
         };
 
-    public static IEnumerable<ApiScope> ApiScopes =>
-        new ApiScope[]
-            { 
-                new ApiScope(
-                    name: "voedselvoorraadbeheer.api",
-                    displayName: "MyDish VoedselVoorraadbeheer Api"
-                )
-            };
-
-    public static IEnumerable<Client> Clients =>
-        new Client[]
-            {
-                new Client{
-                    ClientId = "devtest-client",
-                    AllowedGrantTypes = GrantTypes.ClientCredentials,
-                    ClientSecrets = {new Secret("eenGrootGeheim123".Sha256())},
-                    AllowedScopes = {"voedselvoorraadbeheer.api"}
-                },
-                new Client{
-                    ClientId="react-frontend-client",
-                    AllowedGrantTypes = GrantTypes.ClientCredentials,
-                    ClientSecrets = {new Secret("eenGrootGeheim123".Sha256()) },
-                    AllowedScopes = { "voedselvoorraadbeheer.api" },
-                    // CORS
-                    AllowedCorsOrigins = { "http://localhost:5173" },
-                }
-            };
+    public static IEnumerable<ApiScope> GetApiScopes() =>
+        new[]
+        {
+            new ApiScope("voedselvoorraadbeheer.api")
+        };
 }

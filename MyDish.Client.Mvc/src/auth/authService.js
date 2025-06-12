@@ -1,43 +1,20 @@
-// deepseek
-import axios from 'axios';
-import { identityConfig } from './config';
+import { UserManager, WebStorageStateStore } from "oidc-client-ts";
 
-export const getAccessToken = async () => {
-  try {
-    const params = new URLSearchParams();
-    params.append('client_id', identityConfig.client_id);
-    params.append('client_secret', identityConfig.client_secret);
-    params.append('grant_type', identityConfig.grant_type);
-    params.append('scope', identityConfig.scope);
-
-    const response = await axios.post(
-      `${identityConfig.authority}/connect/token`,
-      params,
-      {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
-        }
-      }
-    );
-
-    return response.data.access_token;
-  } catch (error) {
-    console.error('Error fetching access token:', error);
-    throw error;
-  }
+const oidcConfig = {
+  authority: "https://localhost:5001",
+  client_id: "react-client",
+  redirect_uri: "http://localhost:5173/callback",
+  post_logout_redirect_uri: "http://localhost:5173",
+  response_type: "code",
+  scope: "openid profile voedselvoorraadbeheer.api offline_access",
+  userStore: new WebStorageStateStore({ store: window.localStorage })
 };
 
-export const authApi = axios.create({
-  baseURL: 'https://localhost:7298',
-  withCredentials: true, // Verstuurt cookies
-  headers: {
-    'Content-Type': 'application/json'
-  }
-});
+export const userManager = new UserManager(oidcConfig);
 
-// Request interceptor om token toe te voegen
-authApi.interceptors.request.use(async (config) => {
-  const token = await getAccessToken();
-  config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
+export const login = () => userManager.signinRedirect();
+export const logout = () => userManager.signoutRedirect();
+export const completeLogin = () => userManager.signinRedirectCallback();
+export const getUser = () => userManager.getUser();
+export const signinRedirectCallback = () => userManager.signinRedirectCallback();
+export const signinSilent = () => userManager.signinSilent();
