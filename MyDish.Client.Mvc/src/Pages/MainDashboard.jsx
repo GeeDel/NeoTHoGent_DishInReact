@@ -13,59 +13,6 @@ const MainDashboard = () => {
     const [error, setError] = useState(null);
     const [dishError, setDishError] = useState(null);       
  
- 
- {/*   useEffect(() => {
-            fetchFoodProductsAndDishes();
-    }, []);
-
-    const fetchFoodProductsAndDishes = async () => {
-        try {
-            setLoading(true);
-            console.log("Fetching food items...");
-            const response = await axiosInstance.get("/VoedselVoorraad");  //const response = await axiosInstance.get("/FoodInStock"); 
-            const today = new Date();
-            const oneWeekLater = new Date();
-            oneWeekLater.setDate(today.getDate()+ 1000 ); 
-            const almostExpiredProducts =  response.data.filter(product =>{
-                const d = new Date(product.houdbaarheidsdatum);
-                return d >= today &&  d <= oneWeekLater;
-            });
-            setFoodProducts(almostExpiredProducts);
-
-            if (almostExpiredProducts.length === 0) {
-                setRecommendedDishes([]);
-                setDishError("Geen producten die binnenkort vervallen.");
-                return;
-            }
-
-            // Fetch recommended dishes based on food items
-            setDishLoading(true);
-            const dishPromises = almostExpiredProducts.map(exp => 
-              axiosInstance.get(`/VoedselVoorraad/GerechtenMetVoedselItem/${exp.voedselItemId}`)
-            );;
-     //       await axiosInstance.post("/gerechten/by-ids", {ids: dishIds});
-            const dishResponses = await Promise.all(dishPromises);
-            const allDishes = dishResponses.flatMap(response => {
-                return Array.isArray(response) ? response : [];
-            }).filter(dish => dish);
-            setRecommendedDishes(allDishes);
-            if (allDishes.length === 0) {
-                setDishError("Geen gerechten gevonden voor de producten.")
-            }
-            
-        } catch (error) {
-            console.error("Error fetching data:", error);
-            setError(`Kon geen voorraad of geen gerechten ophalen. Probeer later opnieuw
-                Reden: ${error}`);
-        } finally {
-            setLoading(false);
-            setDishLoading(false);
-            console.log("Data fetch complete.");
-        }
-    };
-*/}
-
-
     useEffect(() => {
         const fetchFoodProducts = async () => {
             try {

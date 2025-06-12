@@ -1,3 +1,8 @@
+using Duende.IdentityServer.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using MyDish.IdentityServer.Data;
+using MyDish.IdentityServer.Models;
 using Serilog;
 
 namespace MyDish.IdentityServer;
@@ -6,9 +11,24 @@ internal static class HostingExtensions
 {
     public static WebApplication ConfigureServices(this WebApplicationBuilder builder)
     {
-         builder.Services.AddControllers();
+        builder.Services.AddControllers();
         // uncomment if you want to add a UI
-        //builder.Services.AddRazorPages();
+        builder.Services.AddRazorPages();
+
+        // database connection
+        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+        var serverVersion = new MySqlServerVersion(new Version(8, 0, 29));
+        builder.Services.AddDbContext<ApplicationDbContext>(options =>
+            options.UseMySql(connectionString, serverVersion)
+                            .LogTo(Console.WriteLine, LogLevel.Information)
+                        .EnableSensitiveDataLogging()
+                        .EnableDetailedErrors()
+        );
+
+        builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+                .AddEntityFrameworkStores<ApplicationDbContext>()
+                .AddDefaultTokenProviders();
+
 
         builder.Services.AddCors(options =>
         {
@@ -19,19 +39,18 @@ internal static class HostingExtensions
                     "https://localhost:7298"
                 )
                 .AllowAnyHeader()
-                .AllowAnyMethod();
+                .AllowAnyMethod()
+                .AllowCredentials();
             });
         });
 
         builder.Services.AddIdentityServer(options =>
             {
-                // https://docs.duendesoftware.com/identityserver/v6/fundamentals/resources/api_scopes#authorization-based-on-scopes
                 options.EmitStaticAudienceClaim = true;
             })
-            .AddInMemoryIdentityResources(Config.IdentityResources)
-            .AddInMemoryApiScopes(Config.ApiScopes)
-            .AddInMemoryClients(Config.Clients);
-
+            .AddInMemoryClients(Config.GetClients())
+            .AddInMemoryIdentityResources(Config.GetIdentityResources())
+            .AddInMemoryApiScopes(Config.GetApiScopes());
         return builder.Build();
     }
     
@@ -45,17 +64,20 @@ internal static class HostingExtensions
         {
             app.UseDeveloperExceptionPage();
         }
-                app.UseStaticFiles();
+        app.UseStaticFiles();
         app.UseRouting();
-        //
         app.UseCors("default");    
+
+        //
         app.UseIdentityServer();
+        //
+        app.UseAuthorization();
+        //
 
         // uncomment if you want to add a UI
-        //app.UseAuthorization();
         // Identity
         app.MapDefaultControllerRoute();
-        //app.MapRazorPages().RequireAuthorization();
+        app.MapRazorPages(); //.RequireAuthorization();
 
         return app;
     }

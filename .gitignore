@@ -17,3 +17,5 @@ ReserveIt.IdentityServer/obj
 MyDish.Client.Mvc/node_modules
 MyDish.Client.Mvc/.env
 node_modules
+MyDish.IdentityServer/Migrations
+MyDish.IdentityServer/wwwroot/lib

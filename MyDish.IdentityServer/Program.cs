@@ -1,4 +1,8 @@
-﻿using MyDish.IdentityServer;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using MyDish.IdentityServer;
+using MyDish.IdentityServer.Data;
+using MyDish.IdentityServer.Models;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -16,9 +20,24 @@ try
         .Enrich.FromLogContext()
         .ReadFrom.Configuration(ctx.Configuration));
 
+
     var app = builder
         .ConfigureServices()
         .ConfigurePipeline();
+
+    app.MapControllers();
+
+// 🔥 Seed
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var db = services.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate(); // <--- Voer migraties uit
+
+    var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+    await Seed.SeedDataAsync(userManager, roleManager);
+}
     
     app.Run();
 }

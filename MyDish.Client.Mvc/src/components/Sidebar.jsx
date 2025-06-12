@@ -8,14 +8,16 @@ import { useState, useEffect } from "react";
 import { LuLeaf } from "react-icons/lu"; // Ensure the path is correct
 import { MdOutlineManageAccounts } from "react-icons/md";
 import { NavLink } from 'react-router-dom'; // Use NavLink for active styling
-// IUdentity
-
-// import LoginButton from '../auth/LoginButton';
+// Identity
+import { useAuth } from "../auth/AuthContext";
+import { login } from "../auth/authService";
 
 
 function Sidebar() {
     const [isExpanded, setIsExpanded] = useState(true);
     const [autoCollapse, setAutoCollapse] = useState(false);
+    const { isAuthenticated, user, login, logout } = useAuth();
+
 
    const menuItems = [
         { icon: <FiBox />, text: 'Dashboard', path: '/' },  // originally text: 'Dashboard'
@@ -83,7 +85,16 @@ function Sidebar() {
                     </li>
                 ))}
             </ul>
-
+            <div className="flex-container row-reverse">
+                {isAuthenticated ? (
+                <div key="user">
+                    <p>{user?.profile?.name}</p>
+                    <button onClick={logout}>Afmelden</button>
+                </div>
+                ) : (
+                <button onClick={login}>Aanmelden</button>
+                )}
+            </div>
         </aside>
     );
 }

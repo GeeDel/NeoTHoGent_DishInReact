@@ -1,50 +1,55 @@
 import axios from "axios";
-import { identityConfig } from '../auth/config';
+import { userManager } from "../auth/authService";
 
-export const getAccessToken = async () => {
-  try {
-    const params = new URLSearchParams();
-    params.append('client_id', identityConfig.client_id);
-    params.append('client_secret', identityConfig.client_secret);
-    params.append('grant_type', identityConfig.grant_type);
-    params.append('scope', identityConfig.scope);
-
-    const response = await axios.post(
-      `${identityConfig.authority}/connect/token`,
-      params,
-      {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
-        }
-      }
-    );
-
-    return response.data.access_token;
-  } catch (error) {
-    console.error('Error fetching access token:', error);
-    throw error;
-  }
-};
-// tot hier bijgevoegd
-// origineel
 const axiosInstance = axios.create({
   baseURL: "https://localhost:7298/api",
   headers: {
     "Content-Type": "application/json",
   },
-  withCredentials: true, // If you need to send cookies/session info
+  withCredentials: true,
 });
 
-// Vanaf hiet bijgevoegd
-// Request interceptor om token toe te voegen
-axiosInstance.interceptors.request.use(async (config) => {
-  const token = await getAccessToken();
-  config.headers.Authorization = `Bearer ${token}`;
-  return config;
+// Voeg token toe aan alle uitgaande requests
+axiosInstance.interceptors.request.use(function (config) {
+  return userManager.getUser().then(function (user) {
+    if (user && !user.expired) {
+      config.headers.Authorization = "Bearer " + user.access_token;
+    }
+    return config;
+  });
 });
 
+// Bij 401: probeer silent renew en retry
+axiosInstance.interceptors.response.use(
+  function (response) {
+    return response;
+  },
+  function (error) {
+    const originalRequest = error.config;
 
+    if (
+      error.response &&
+      error.response.status === 401 &&
+      !originalRequest._retry
+    ) {
+      originalRequest._retry = true;
+
+      return userManager.signinSilent().then(function (renewedUser) {
+        if (renewedUser && !renewedUser.expired) {
+          originalRequest.headers.Authorization =
+            "Bearer " + renewedUser.access_token;
+          return axiosInstance(originalRequest);
+        }
+      }).catch(function (err) {
+        console.error("Silent renew failed", err);
+        userManager.removeUser();
+        window.location.href = "/";
+        return Promise.reject(err);
+      });
+    }
+
+    return Promise.reject(error);
+  }
+);
 
 export default axiosInstance;
-
-
