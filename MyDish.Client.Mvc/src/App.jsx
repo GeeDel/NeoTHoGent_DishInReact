@@ -27,9 +27,10 @@ const App = () => {
                     <Sidebar />  
                     <div className="main-content">
                     <Routes>
-                            <Route path="/callback" element={<CallbackPage />} />                            <Route path="/" element={<RequireAuth><MainDashboard /></RequireAuth>} />
+                            <Route path="/callback" element={<CallbackPage />} />
+                            <Route path="/" element={<RequireAuth><MainDashboard /></RequireAuth>} />
                             <Route path="/food-items" element={<RequireAuth><FoodItemsPage /></RequireAuth>} />
-                            <Route path="/" element={<RequireAuth><DishesPage /></RequireAuth>} />
+                            <Route path="/dishes" element={<RequireAuth><DishesPage /></RequireAuth>} />
                             <Route path="/dish/:dishId" element={<RequireAuth><DishDetailsPage /></RequireAuth>} />  
                             <Route path="/expired" element={<RequireAuth><ExpiredPage /></RequireAuth>} />
                             <Route path="/products" element={<RequireAuth><ProductsPage /></RequireAuth>} />

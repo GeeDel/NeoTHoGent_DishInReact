@@ -32,7 +32,7 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var db = services.GetRequiredService<ApplicationDbContext>();
-  //  db.Database.Migrate(); // <--- Voer migraties uit
+    db.Database.Migrate(); // <--- Voer migraties uit
 
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();

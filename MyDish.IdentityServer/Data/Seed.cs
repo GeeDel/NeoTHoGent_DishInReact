@@ -8,7 +8,7 @@ public static class Seed
     public static async Task SeedDataAsync(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
     {
         const string adminRole = "Admin";
-        const string adminEmail = "geert@deloof.be";
+        const string adminEmail = "geert@edpnet.be";
         const string adminPassword = "Admin123!";
 
         // Maak rol aan
