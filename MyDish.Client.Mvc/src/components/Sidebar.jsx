@@ -1,4 +1,6 @@
 import { FiMenu, FiLogOut, FiBox } from 'react-icons/fi';
+import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined';
+import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import { BiDish } from "react-icons/bi";
 import { MdFoodBank } from "react-icons/md";
 import { FaRegCalendarTimes } from "react-icons/fa";
@@ -8,6 +10,7 @@ import { useState, useEffect } from "react";
 import { LuLeaf } from "react-icons/lu"; // Ensure the path is correct
 import { MdOutlineManageAccounts } from "react-icons/md";
 import { NavLink } from 'react-router-dom'; // Use NavLink for active styling
+
 // Identity
 import { useAuth } from "../auth/AuthContext";
 import { login } from "../auth/authService";
@@ -85,14 +88,15 @@ function Sidebar() {
                     </li>
                 ))}
             </ul>
-            <div className="flex-container row-reverse">
+            <div className="menu-list">
                 {isAuthenticated ? (
-                <div key="user">
+                <div key="user" classname="menu-list">
                     <p>{user?.profile?.name}</p>
-                    <button onClick={logout}>Afmelden</button>
+                <button onClick={logout}>< LogoutOutlinedIcon />{isExpanded && <span className="menu-text">Afmelden</span>}</button>
                 </div>
                 ) : (
-                <button onClick={login}>Aanmelden</button>
+                
+                <button onClick={login}>< LoginOutlinedIcon />{isExpanded && <span className="menu-text">Aanmelden</span>}</button>
                 )}
             </div>
         </aside>
