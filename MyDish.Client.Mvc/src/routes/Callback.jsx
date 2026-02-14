@@ -7,7 +7,7 @@ const Callback = () => {
 
   useEffect(() => {
     completeLogin().then(() => navigate("/"));
-  }, []);
+  }, [navigate]);
 
   return <p>Even geduld...</p>;
 };

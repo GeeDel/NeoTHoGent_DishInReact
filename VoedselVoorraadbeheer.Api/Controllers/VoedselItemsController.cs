@@ -10,7 +10,7 @@ using VoedselVoorraadbeheer.Persistence.Repositories.Interfaces;
 namespace VoedselVoorraadbeheer.Api.Controllers
 {
     [Route("api/[controller]")]
-    [Authorize]
+ //   [Authorize]
     [ApiController]
     public class VoedselItemsController : ControllerBase
     {
